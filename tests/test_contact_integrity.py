@@ -10,6 +10,21 @@ from human_models_mcp.adapters.contact_geometry import FLOOR_BIT, contact_manife
 from human_models_mcp.adapters.pushup import pushup_model
 from human_models_mcp.contact_results import get_contact
 from human_models_mcp.registry import PushupParameters
+from human_models_mcp.results import get_artifact, get_run
+
+
+def test_read_only_saved_run_root(tmp_path):
+    run_id = "97360e11-8129-4bc5-acbc-612761a8f54d"
+    folder = tmp_path / run_id
+    folder.mkdir()
+    body = b"saved evidence"
+    (folder / "sample.txt").write_bytes(body)
+    manifest = {"status": "running", "artifacts": {
+        "sample.txt": {"sha256": hashlib.sha256(body).hexdigest(), "mime_type": "text/plain"}}}
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    assert get_run(run_id, root=tmp_path) == manifest
+    assert get_artifact(run_id, "sample.txt", root=tmp_path)["data"] == body.decode()
+    assert not (tmp_path / ".executor.lock").exists()
 
 
 @pytest.mark.parametrize("profile", ["surface_spheres_v1", "surface_convex_v1"])

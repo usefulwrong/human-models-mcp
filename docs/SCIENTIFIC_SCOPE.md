@@ -11,8 +11,9 @@ safety interpretation is supported.
 700 native actuator paths, articulated fingers, compliant palm patches
 and fingertip capsules, frictional floor contacts and external joint
 assistance. In the current replay the distributed palm-and-digit criterion
-passes. The full cycle, four supports, stationary supports and numerical
-bounds fail. An execution can complete with one or more failed criteria.
+passes. The `full_cycle_kinematics` criterion passes. The composite
+`full_pushup` gate and the `four_supports`, `stationary_supports` and
+`numerical_bounds` checks fail. An execution can complete with one or more failed criteria.
 
 The two lower wrist-flexion limits are explicitly derived. The associated
 90° shaft-angle envelope is an engineering check. Model space angles,

@@ -1,12 +1,44 @@
 # Release notes
 
+## 0.9.1 — Linux Research Preview
+
+- Publishes the assisted saved-state replay and its source and acceptance
+  passport. The provisioned atlas contains 3,210 original FJ objects, of
+  which 43 move in this replay under illustrative bindings.
+- Documents the separate flat-palm contact experiment and its failed
+  full-push-up acceptance check.
+- Separates the Linux source and core Python distributions from provisioned
+  data. Windows launchers retain preview status.
+  [Release notes](docs/RELEASE_091.md)
+
+## 0.9.1rc4 — Historical Research Preview candidate
+
+- Runs the existing original-surface cranial and thoracic screens against the
+  prescribed-support `pushup_palms` replay. Each binding remains specific to
+  its source bytes and saved states.
+- Reports versioned source membership for inspectable organ groups and
+  measures motion relative to the native pelvis in composite summaries.
+- Checks all 111 states against evaluated Blender geometry in Chromium and
+  retains the independent experimental flat-palm failure in the same workflow.
+- Restores pinned model files from a verified read-only cache during offline
+  provisioning.
+
+## 0.9.1rc2 — Atlas motion Research Preview candidate
+
+- Adds a versioned original-object identity ledger and framewise source-geometry
+  checks for the saved whole-body replay. Original surfaces with unresolved
+  bindings remain selectable in the static atlas.
+- Keeps the 111-state replay, native actuator signals and contact acceptance
+  tied to their saved run. The assisted fixed-support and flat-palm contact
+  experiments have separate scientific results.
+
 ## 0.9.1rc1 — Windows portability candidate
 
 - Adds an unsigned Windows x64 bootstrap ZIP with project-local CPython,
   separately pinned Core, Explorer and Renderer components, and local MCP connectors.
 - Ports interprocess locks, process containment and artifact paths. Preserves the
   existing model, scenario contracts and saved-state replay.
-- Preserves the flat-palm full-cycle failure and the unvalidated human experimental status.
+- Preserves the flat-palm full-push-up failure and the unvalidated human experimental status.
 
 ## 0.9.0rc2 — Research Preview candidate
 

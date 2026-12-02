@@ -30,6 +30,10 @@ Layer = Literal["bones", "muscles", "organs", "vasculature", "other"]
 DisplayLayer = Literal["artery", "bone", "cartilage", "digestive", "endocrine", "fascia",
                        "ligament", "lymphatic", "muscle", "nervous", "organ", "other",
                        "reproductive", "respiratory", "skin", "tissue", "urinary", "vein"]
+MotionMode = Literal[
+    "RIGID_FOLLOW_ILLUSTRATIVE", "MULTI_ANCHOR_DEFORM_ILLUSTRATIVE", "EXISTING_LEGACY_SKINNING", "SKINNING_PREVIEW",
+    "STATIC_REFERENCE", "IDENTITY_CONFLICT", "UNRESOLVED_ANCHOR", "NOT_AVAILABLE",
+]
 Sha = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 PackName = Annotated[str, Field(pattern=r"^pack-[0-9]{2,4}(?:-[0-9]{2,4})?\.glb$")]
 MembershipVersion = Literal["4.3", "4.3i", "4.3+4.3i"]
@@ -112,6 +116,19 @@ class CompositeView(Contract):
     context_opacity: float | None = Field(default=None, ge=0.05, le=1)
 
 
+class StaticView(Contract):
+    layers: list[DisplayLayer] | None = Field(default=None, max_length=18)
+    side: Side | None = None
+    fj_ids: list[Fj] = Field(default_factory=list, max_length=1024)
+    skin_opacity: float = Field(default=0.18, ge=0.05, le=1)
+
+
+class StaticBinding(StaticView):
+    asset_manifest_sha256: Sha
+    display_metadata_sha256: Sha
+    selection_sha256: Sha
+
+
 class Spatial(Contract):
     operation: Literal["anatomy.spatial_query"]
     method: Literal["nearest", "raycast", "relative", "clinical"]
@@ -150,15 +167,17 @@ class Scene(Contract):
     evidence: Literal["source_geometry", "registered_illustrative"] = "source_geometry"
     composite: CompositeBinding | None = None
     composite_view: CompositeView | None = None
+    static_view: StaticBinding | None = None
 
 
 class SceneRequest(Contract):
-    operation: Literal["scene.create", "scene.select", "scene.set_layers", "scene.export"]
+    operation: Literal["scene.create", "scene.select", "scene.set_layers", "scene.export", "scene.export_blender"]
     scene: Scene | None = None
     selection: list[Fma] = Field(default_factory=list, max_length=100)
     visible_layers: list[Layer] = Field(default_factory=list, max_length=5)
     camera: Camera = Field(default_factory=Camera)
     representation: Representation | None = None
+    static_view: StaticView | None = None
 
 
 class MotionRequest(Contract):
@@ -174,13 +193,25 @@ class WholeCamera(Contract):
     fov: FiniteFloat = Field(ge=5, le=100)
 
 
+class WholeAtlasContext(Contract):
+    source_mesh_inventory_sha256: Sha
+    mode: Literal["dynamic", "static", "all"]
+    layers: list[DisplayLayer] = Field(max_length=18)
+    selected_fj: Fj | None = None
+    skin_opacity: float = Field(default=.18, ge=.05, le=1)
+
+
 class WholeView(Contract):
     schema_version: Literal["hmm.anatomy.motion-view/1"] = "hmm.anatomy.motion-view/1"
     run_id: UUID
     motion_sha256: Sha
     state_index: int = Field(ge=0, le=400)
-    layers: list[Literal["BODY", "SKELETON", "MUSCLES", "ORGANS", "SKIN", "OVERLAYS"]] = Field(max_length=6)
+    layers: list[Literal["BODY", "SKELETON", "MUSCLES", "ORGANS", "SKIN", "OVERLAYS", "BP3D_BONES",
+                         "BP3D_MUSCLES"]] = Field(max_length=8)
     camera: WholeCamera
+    selected_fj: Fj | None = None
+    selected_fma: Fma | None = None
+    atlas_context: WholeAtlasContext | None = None
 
 
 class WholeDiscover(Contract):
@@ -205,7 +236,19 @@ class WholeSetView(Contract):
 class WholeArtifact(Contract):
     operation: Literal["whole.artifact"]
     run_id: UUID
-    artifact_id: Literal["motion.glb", "coverage.json", "scene.blend", "assisted-pushup.mp4"]
+    artifact_id: Literal["motion.glb", "coverage.json", "scene.blend", "full-atlas.blend",
+                         "assisted-pushup.mp4", "bindings.json",
+                         "cranial-screen.json", "anatomy-regions.json", "organ-coverage.json", "region-screen.json",
+                         "anatomy-batch.json", "regional-census.json", "regional-transform-qa.json",
+                         "regional-overlap.json", "regional-boundary-qa.json", "anatomy-anchors.json",
+                         "anchor-decisions.json", "anatomy-skinning.json"]
+
+
+class WholeBinding(Contract):
+    operation: Literal["whole.binding"]
+    run_id: UUID
+    anatomy_id: Fma | Fj
+    state_index: int = Field(strict=True, ge=0, le=400)
 
 
 class WholeContact(Contract):
@@ -215,11 +258,31 @@ class WholeContact(Contract):
     sample: int = Field(strict=True, ge=0, le=400)
 
 
-WHOLE_REQUESTS = (WholeDiscover, WholeOpen, WholeSetView, WholeArtifact, WholeContact)
+class WholeCoverage(Contract):
+    operation: Literal["whole.coverage"]
+    run_id: UUID
+    query: str | None = Field(default=None, min_length=1, max_length=160)
+    layer: DisplayLayer | None = None
+    side: Side | None = None
+    region: str | None = Field(default=None, pattern=r"^[a-z][a-z_]{0,79}$")
+    motion_mode: MotionMode | None = None
+    offset: int = Field(default=0, strict=True, ge=0, le=3210)
+    limit: int = Field(default=25, strict=True, ge=1, le=50)
+
+
+class WholeFrame(Contract):
+    operation: Literal["whole.frame"]
+    run_id: UUID
+    state_index: int = Field(strict=True, ge=0, le=400)
+
+
+WHOLE_REQUESTS = (WholeDiscover, WholeOpen, WholeSetView, WholeArtifact, WholeContact, WholeBinding,
+                  WholeCoverage, WholeFrame)
 
 
 Request = Annotated[SourceRequest | Search | ConceptRequest | Resolve | Identify | Spatial | SceneRequest | MotionRequest
-                    | WholeDiscover | WholeOpen | WholeSetView | WholeArtifact | WholeContact,
+                    | WholeDiscover | WholeOpen | WholeSetView | WholeArtifact | WholeContact | WholeBinding
+                    | WholeCoverage | WholeFrame,
                     Field(discriminator="operation")]
 REQUEST = TypeAdapter(Request)
 FMA_ID = TypeAdapter(Fma)
@@ -312,6 +375,7 @@ class Registry:
 
     def __init__(self, catalog, mesh_dir, motion_path=None, site=None):
         self.whole = None
+        self.blender = None
         raw = read_bounded(Path(catalog), MAX_CATALOG_BYTES)
         self.atlas_sha256 = digest(raw)
         self.catalog = json.loads(raw)
@@ -536,6 +600,58 @@ class Registry:
             raise ValueError("Display pack bytes do not match the installed index")
         return data
 
+    @cached_property
+    def static_metadata(self):
+        source_sha, _, pack_of, _ = self.display
+        raw = read_bounded(self.pack_dir.parent / "scenes.json", MAX_CATALOG_BYTES)
+        data = json.loads(raw)
+        if data["source_sha256"] != source_sha or set(data["parts"]) != set(pack_of):
+            raise ValueError("Display metadata and pack identities differ")
+        records = {row["fj_id"]: row for row in self.catalog["meshes"]}
+        layers = TypeAdapter(DisplayLayer)
+        for fj, part in data["parts"].items():
+            if part["fj"] != fj or part["sha256"] != records[fj]["sha256"]:
+                raise ValueError("Display metadata and source identities differ")
+            layers.validate_python(part["layer"])
+        return data, digest(raw), records
+
+    def static_selection(self, view):
+        data, metadata_sha, records = self.static_metadata
+        source_sha, index_sha, pack_of, packs = self.display
+        parts = data["parts"]
+        unknown = set(view.fj_ids) - records.keys()
+        if unknown:
+            raise LookupError("FJ absent from catalog: " + min(unknown))
+        layers = sorted({p["layer"] for p in parts.values()} if view.layers is None else set(view.layers))
+        missing_layers = sorted(set(layers) - {p["layer"] for p in parts.values()})
+        if missing_layers:
+            raise LookupError("Display layers unavailable: " + ", ".join(missing_layers))
+        absent_packs = {name for name, p in packs.items() if not installed(self.pack_dir / name, p["bytes"])}
+        requested = sorted(set(view.fj_ids) or records.keys())
+        selected, missing = [], []
+        for fj in requested:
+            record = records[fj]
+            if view.side is not None and record.get("side", "unknown") != view.side:
+                continue
+            part = parts.get(fj)
+            if part is not None and part["layer"] not in layers:
+                continue
+            if part is None and view.layers is not None and not view.fj_ids:
+                continue
+            if part is None or pack_of[fj] in absent_packs or not record.get("sha256") or not installed(
+                    self.mesh_dir / record.get("filename", fj + ".obj"), record["bytes"]):
+                missing.append(fj)
+            else:
+                selected.append(fj)
+        options = {"layers": None if view.layers is None else layers, "side": view.side,
+                   "fj_ids": sorted(set(view.fj_ids)), "skin_opacity": view.skin_opacity}
+        details = {"visible_fj_ids": selected, "visible_layers": layers, "missing_count": len(missing),
+                   "missing_fj_sample": missing[:20], "source_mesh_inventory_sha256": source_sha,
+                   "coverage": "PARTIAL" if missing and selected else "UNAVAILABLE" if missing else "AVAILABLE"}
+        binding = StaticBinding(**options, asset_manifest_sha256=index_sha, display_metadata_sha256=metadata_sha,
+                                selection_sha256=digest(canonical([selected, missing])))
+        return binding, details
+
     def composite(self, identifier, representation):
         sources = self.membership_sources(representation)
         scope = list(sources)
@@ -643,6 +759,22 @@ class Registry:
         for identifier in ordered[query.offset:query.offset + query.limit]:
             concept = self.describe(identifier).get("concept") or {"id": identifier, "label": None, "side": "unknown"}
             page.append({**concept, **candidates[identifier]})
+        geometry = {"source_frame": FRAME, "source_available": installed(self.mesh_dir / mesh["filename"], mesh["bytes"]),
+                    "display_available": False}
+        if (self.pack_dir.parent / "scenes.json").is_file() and (self.pack_dir / "manifest.json").is_file():
+            data, _, records = self.static_metadata
+            _, _, pack_of, packs = self.display
+            if (part := data["parts"].get(query.mesh)) is not None:
+                pack = pack_of[query.mesh]
+                geometry.update(layer=part["layer"], patient_side=records[query.mesh].get("side", "unknown"),
+                                display_available=geometry["source_available"] and
+                                installed(self.pack_dir / pack, packs[pack]["bytes"]),
+                                pack_sha256=packs[pack]["sha256"], display_frame=data.get("frame"),
+                                display_frame_verification=data.get("frame", {}).get("verification", "NOT_RECORDED"))
+        readiness = self.whole.readiness.get(query.mesh) if self.whole else None
+        coverage = self.whole.coverage if self.whole else None
+        if readiness is not None and readiness["source_sha256"] != mesh["sha256"]:
+            raise ValueError("motion-readiness mesh digest differs")
         return {
             "status": "ok", "mesh": mesh, "representation": query.representation.model_dump(),
             "bp_conflict": bool(mesh["bp_id"] and mesh["obj_representation_id"] and
@@ -650,6 +782,10 @@ class Registry:
             "candidates": page, "candidate_count": len(ordered),
             "next_offset": query.offset + len(page) if query.offset + len(page) < len(ordered) else None,
             "side_frame": "patient", "relation_scope": "identity_claims_and_visual_memberships",
+            "geometry": geometry,
+            **({"source_coverage": coverage.inspect(query.mesh)} if coverage else {}),
+            **({"motion_readiness": {**readiness, "ledger_sha256": self.whole.readiness_sha,
+                                     "motion_sha256": self.whole.sha}} if readiness is not None else {}),
             "provenance": {identifier: self.provenance(identifier) for identifier in sorted(
                 set(scope) | {key for key in (mesh["source_id"], mesh["identity_source_id"]) if key})},
         }
@@ -706,6 +842,9 @@ class Registry:
         return asset, data
 
     def scene(self, request):
+        if request.static_view is not None and (request.operation not in {"scene.create", "scene.select"}
+                                                or request.representation is not None or request.selection):
+            return error("invalid_input", "static view requires a static FJ, side or layer selection")
         if request.operation == "scene.create":
             scene = Scene(atlas_sha256=self.atlas_sha256, selection=request.selection,
                           visible_layers=request.visible_layers, camera=request.camera)
@@ -714,14 +853,27 @@ class Registry:
         else:
             scene = request.scene
             if request.operation == "scene.select":
-                if scene.composite:
+                if scene.composite or scene.static_view:
                     previous = self.scene_result(scene)
                     if previous["status"] != "ok":
                         return previous
                 scene = scene.model_copy(update={"selection": request.selection, "composite": None,
-                                                 "composite_view": None})
+                                                 "composite_view": None, "static_view": None})
             elif request.operation == "scene.set_layers":
+                if scene.static_view:
+                    return error("invalid_input", "update display layers through scene.select and static_view")
                 scene = scene.model_copy(update={"visible_layers": request.visible_layers})
+        if request.static_view is not None:
+            binding, selection = self.static_selection(request.static_view)
+            if scene.camera == Camera():
+                data, _, _ = self.static_metadata
+                camera = data["scenes"].get("whole-anterior", {}).get("camera")
+                if camera is None:
+                    return error("invalid_input", "static view requires a packed atlas camera")
+                scene = scene.model_copy(update={"camera": Camera.model_validate({
+                    **camera, "frame": "packed_atlas_m", "view_asset_sha256": selection["source_mesh_inventory_sha256"],
+                })})
+            scene = scene.model_copy(update={"static_view": binding})
         if request.representation:
             if request.operation not in {"scene.create", "scene.select"} or scene.motion or len(set(scene.selection)) != 1:
                 return error("invalid_input", "a composite binding requires one static FMA selection")
@@ -734,7 +886,14 @@ class Registry:
                                        asset_manifest_sha256=details["asset_manifest_sha256"],
                                        selection_sha256=details["selection_sha256"])
             scene = scene.model_copy(update={"composite": binding, "composite_view": CompositeView()})
-        return self.scene_result(scene)
+        result = self.scene_result(scene)
+        if request.operation == "scene.export_blender" and result["status"] == "ok":
+            if self.blender is None:
+                return error("not_installed", "local Blender export is not configured")
+            from static_export import export_blender
+
+            return export_blender(self, result, *self.blender)
+        return result
 
     def scene_result(self, scene):
         if scene.atlas_sha256 != self.atlas_sha256:
@@ -751,6 +910,16 @@ class Registry:
             return error("invalid_input", "camera view and up vectors must be bounded and independent")
         if scene.camera.frame == "packed_atlas_m" and not scene.camera.view_asset_sha256:
             return error("invalid_input", "packed cameras require a view-asset digest")
+        static = None
+        if scene.static_view:
+            if scene.motion or scene.composite or scene.selection or scene.visible_layers:
+                return error("invalid_input", "static view conflicts with another scene selection")
+            binding, static = self.static_selection(scene.static_view)
+            if (scene.static_view != binding or scene.camera.frame != "packed_atlas_m"
+                    or scene.camera.up != (0, 1, 0) or scene.camera.fov_axis != "vertical"
+                    or not 5 <= scene.camera.fov_degrees <= 100
+                    or scene.camera.view_asset_sha256 != static["source_mesh_inventory_sha256"]):
+                return error("integrity_error", "static view selection, camera or display digest differs")
         if scene.composite:
             if len(identifiers) != 1 or scene.motion:
                 return error("invalid_input", "a composite scene requires one static FMA selection")
@@ -788,12 +957,18 @@ class Registry:
         elif scene.evidence != "source_geometry" or scene.camera.frame == "mujoco_world_m":
             return error("invalid_input", "registered scene requires saved-frame evidence")
         scene = scene.model_copy(update={"selection": identifiers, "visible_layers": sorted(set(scene.visible_layers))})
-        payload = scene.model_dump(mode="json", exclude={"composite", "composite_view"} if not scene.composite else set())
+        exclude = {"composite", "composite_view"} if not scene.composite else set()
+        if not scene.static_view:
+            exclude.add("static_view")
+        payload = scene.model_dump(mode="json", exclude=exclude)
         if scene.composite:
             for field in ("hidden_layers", "context_opacity"):
                 if payload["composite_view"][field] is None:
                     del payload["composite_view"][field]
-        return {"status": "ok", "scene": payload, "scene_sha256": digest(canonical(payload))}
+        result = {"status": "ok", "scene": payload, "scene_sha256": digest(canonical(payload))}
+        if static is not None:
+            result["static_selection"] = static
+        return result
 
     def motion_data(self, run_id):
         if not self.motion_path:
@@ -925,6 +1100,17 @@ class Registry:
                     return error("not_installed", "whole-body motion is not installed")
                 if isinstance(request, WholeSetView) and not request.same_run:
                     return error("invalid_input", "view and request run IDs differ")
+                if isinstance(request, WholeBinding):
+                    if request.anatomy_id.startswith("FJ"):
+                        rows = self.rows("SELECT identity_status FROM geometry_part WHERE id=?", (request.anatomy_id,))
+                        if not rows:
+                            return error("unsupported", "FJ identity is absent from the installed atlas")
+                        if rows[0]["identity_status"] == "DISPUTED" and not self.whole.coverage:
+                            return {**error("identity_conflict", "FJ has conflicting source identity claims"),
+                                    "display_status": "CONFLICT", "anatomy_id": request.anatomy_id,
+                                    "static_reference": True}
+                    elif self.describe(request.anatomy_id)["status"] != "ok":
+                        return error("unsupported", "FMA identity is absent from the installed atlas")
                 return self.whole.call(request)
             if isinstance(request, SceneRequest):
                 return self.scene(request)

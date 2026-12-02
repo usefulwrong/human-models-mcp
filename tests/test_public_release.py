@@ -65,6 +65,36 @@ def test_offline_bundle_pins_images_and_cannot_inherit_host_build_or_store(rende
         assert service['volumes'][0].startswith('./results:')
 
 
+def test_offline_model_provision_preserves_verified_read_only_cache(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("provision_test", CHECK.ROOT / "scripts/provision.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    rel = "ms_human_700/test.xml"
+    cache = tmp_path / "cache"
+    asset = cache / rel
+    asset.parent.mkdir(parents=True)
+    payload = b"<mujoco/>"
+    asset.write_bytes(payload)
+    sha = hashlib.sha256(payload).hexdigest()
+    (tmp_path / "models.lock.json").write_text(json.dumps({
+        "revision": "test-revision", "asset_sha256": sha,
+        "download_base": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/test-revision/",
+        "files": [{"path": rel, "size": len(payload), "sha256": sha}],
+    }))
+    original_write = Path.write_bytes
+
+    def read_only_cache(path, data):
+        if path.is_relative_to(cache):
+            raise PermissionError("cache is read-only")
+        return original_write(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", read_only_cache)
+    destination = tmp_path / "models"
+    module.provision(destination, cache=cache, offline=True)
+    assert (destination / rel).read_bytes() == asset.read_bytes() == payload
+
+
 def _demo_archive(tmp_path, payload, filename="data.zip"):
     import io
     import zipfile
@@ -105,7 +135,14 @@ def test_public_check_strict_tree_rejects_unlisted_files(tmp_path):
     report = tmp_path / "scripts/anatomy_lab/report_site/index.html.in"
     report.parent.mkdir(parents=True)
     report.write_text("Private report template")
+    local_paths = ("reports/receipt.json", "handoff/local.zip", "docs/.env", "docs/draft.md.bak",
+                   "docs/.cache/index.json", "scripts/__pycache__/release.pyc")
+    for name in (*local_paths, ".git/config"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("Local metadata or generated content")
     assert CHECK.check(tmp_path)["status"] == "pass"
     result = CHECK.check(tmp_path, strict_tree=True)
-    assert any(item["reason"] == "unlisted public tree file" for item in result["failures"])
-    assert any(item["path"] == report.relative_to(tmp_path).as_posix() for item in result["failures"])
+    assert {item["path"] for item in result["failures"] if item["reason"] == "unlisted public tree file"} == {
+        "operator_notes.txt", report.relative_to(tmp_path).as_posix(), *local_paths,
+    }

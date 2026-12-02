@@ -29,6 +29,11 @@ OPERATOR_ONLY = tuple(Path(name) for name in (
     "tests/anatomy_lab_e2e/prototypes", "tests/anatomy_lab_e2e/report.cjs",
     "tests/anatomy_lab_e2e/review_links.cjs",
 ))
+LOCAL_ONLY = {".git", ".client-venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".cache",
+              "dist", "build", "results", "release", "outputs", "output", "render_vendor", "render_jobs",
+              ".agent-input", ".playwright-mcp", ".agents", ".codex", ".aws", ".runtime", "reports",
+              "handoff", "node_modules", ".DS_Store", ".env"}
+TEMPORARY_SUFFIXES = {".pyc", ".pyo", ".tmp", ".bak", ".swp", ".swo", ".orig", ".rej", ".log"}
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)")
 PRIVATE = {
     "personal_path": re.compile(r"/(?:home|Users)/[A-Za-z0-9_.-]+/"),
@@ -41,10 +46,17 @@ PRIVATE = {
 def public_files(root):
     paths = [root / name for name in ROOT_FILES if (root / name).exists()]
     for name in DIRECTORIES:
-        paths.extend(p for p in (root / name).rglob("*") if p.is_file()
-                     and "__pycache__" not in p.parts and not any(x.endswith('.egg-info') for x in p.parts))
-    return sorted(p for p in paths if not any(p.relative_to(root).is_relative_to(local) for local in OPERATOR_ONLY)
-                  and "node_modules" not in p.relative_to(root).parts)
+        paths.extend(p for p in (root / name).rglob("*") if p.is_file())
+    public = []
+    for path in paths:
+        relative = path.relative_to(root)
+        if (path.suffix.lower() in TEMPORARY_SUFFIXES
+                or any(part in LOCAL_ONLY or part.startswith((".venv", ".env."))
+                       or part.endswith(".egg-info") for part in relative.parts)
+                or any(relative.is_relative_to(local) for local in OPERATOR_ONLY)):
+            continue
+        public.append(path)
+    return sorted(public)
 
 
 class Links(HTMLParser):
@@ -88,11 +100,6 @@ TEXT_SUFFIXES = {".md", ".txt", ".json", ".xml", ".csv", ".yaml", ".yml",
 ARCHIVE_MAX_MEMBER = 32 * 1024 * 1024
 ARCHIVE_MAX_TOTAL = 256 * 1024 * 1024
 ARCHIVE_MAX_DEPTH = 4
-# These are local runtime artifacts, not files to include in the public export.
-LOCAL_ONLY = {".git", ".venv", ".client-venv", "__pycache__", ".pytest_cache",
-              ".ruff_cache", ".cache", "dist", "build", "results", "release",
-              "outputs", "output", "render_vendor", "render_jobs", ".agent-input",
-              ".playwright-mcp", ".agents", ".codex", ".runtime"}
 
 
 def scan_archive_bytes(payload, location, failures, budget, depth=1):
@@ -155,9 +162,7 @@ def strict_tree_failures(root, delivered):
         if not path.is_file() and not path.is_symlink():
             continue
         rel = path.relative_to(root)
-        if any(part in LOCAL_ONLY or part.endswith(".egg-info") for part in rel.parts):
-            continue
-        if rel.suffix in (".pyc", ".pyo"):
+        if rel.parts[0] == ".git":
             continue
         name = rel.as_posix()
         if name not in delivered:

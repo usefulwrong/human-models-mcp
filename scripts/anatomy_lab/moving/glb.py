@@ -1,5 +1,6 @@
 """Small GLB writer for static geometry, standard skins, linear TRS and morphs."""
 
+from collections import defaultdict
 import json
 import struct
 
@@ -87,7 +88,7 @@ class Clip:
                                                                "metallicFactor": 0}})
         return len(self.doc["materials"]) - 1
 
-    def mesh(self, name, layer, points, faces, material, weights=None, joints=None, **identity):
+    def mesh(self, name, layer, points, faces, material, weights=None, joints=None, *, root=True, **identity):
         attributes = {"POSITION": self.accessor(points, "VEC3", bounds=True, target=34962),
                       "NORMAL": self.accessor(normals(points, faces), "VEC3", target=34962)}
         fields = {}
@@ -98,7 +99,7 @@ class Clip:
         primitive = {"attributes": attributes,
                      "indices": self.accessor(faces, "SCALAR", 5123 if faces.max() < 65536 else 5125, target=34963),
                      "material": material}
-        node = self.node(name, mesh=len(self.doc["meshes"]), extras={"layer": layer, **identity}, **fields)
+        node = self.node(name, root=root, mesh=len(self.doc["meshes"]), extras={"layer": layer, **identity}, **fields)
         self.doc["meshes"].append({"name": name, "primitives": [primitive]})
         return node, primitive
 
@@ -138,3 +139,68 @@ class Clip:
             stream.write(struct.pack("<4sII", b"glTF", 2, 28 + len(doc) + len(self.blob)))
             stream.write(struct.pack("<I4s", len(doc), b"JSON") + doc)
             stream.write(struct.pack("<I4s", len(self.blob), b"BIN\0") + self.blob)
+
+
+def rotation_matrix(q):
+    x, y, z, w = (q / np.linalg.norm(q, axis=1, keepdims=True)).T.astype(float)
+    return np.array([
+        [1 - 2*(y*y + z*z), 2*(x*y - w*z), 2*(x*z + w*y)],
+        [2*(x*y + w*z), 1 - 2*(x*x + z*z), 2*(y*z - w*x)],
+        [2*(x*z - w*y), 2*(y*z + w*x), 1 - 2*(x*x + y*y)],
+    ]).transpose(2, 0, 1)
+
+
+def rigid_node_tracks(doc, blob, clock, nodes):
+    animation, = doc["animations"]
+    channels = defaultdict(dict)
+    for channel in animation["channels"]:
+        target = channel["target"]
+        sampler = animation["samplers"][channel["sampler"]]
+        if target["node"] not in nodes:
+            continue
+        if sampler["interpolation"] != "LINEAR" or not np.array_equal(array(doc, blob, sampler["input"]), clock):
+            raise ValueError("donor rig and MotionScene use different clocks")
+        track = channels[target["node"]]
+        if target["path"] in track:
+            raise ValueError("multiple TRS channels for one track")
+        track[target["path"]] = array(doc, blob, sampler["output"])
+    tracks = {}
+    for node, track in channels.items():
+        if set(track) != {"rotation", "translation"} or not np.allclose(
+                np.linalg.norm(track["rotation"], axis=1), 1, rtol=0, atol=1e-6):
+            raise ValueError("donor joint track contains invalid TRS")
+        matrices = np.broadcast_to(np.eye(4), (len(clock), 4, 4)).copy()
+        matrices[:, :3, :3] = rotation_matrix(track["rotation"])
+        matrices[:, :3, 3] = track["translation"]
+        if not np.isfinite(matrices).all():
+            raise ValueError("nonfinite rig track")
+        tracks[node] = matrices
+    return tracks
+
+
+def skin_tracks(doc, blob, clock):
+    skin, = doc["skins"]
+    inverse = array(doc, blob, skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
+    joints = skin["joints"]
+    animated = rigid_node_tracks(doc, blob, clock, set(joints))
+    tracks = np.stack([animated[node] if node in animated else
+                       np.broadcast_to(np.linalg.inv(matrix), (len(clock), 4, 4))
+                       for node, matrix in zip(joints, inverse, strict=True)], axis=1)
+    if not np.isfinite(inverse).all() or not np.isfinite(tracks).all():
+        raise ValueError("donor rig contains nonfinite transforms")
+    return tracks @ inverse
+
+
+def skin_geometry(doc, blob, node):
+    primitive, = doc["meshes"][doc["nodes"][node]["mesh"]]["primitives"]
+    vertices, joints, weights = (array(doc, blob, primitive["attributes"][name]) for name in
+                                 ("POSITION", "JOINTS_0", "WEIGHTS_0"))
+    faces = array(doc, blob, primitive["indices"]).reshape(-1, 3)
+    return vertices, joints, weights, faces
+
+
+def skin_points(points, joints, weights, deltas):
+    transforms = deltas[joints]
+    moved = (np.einsum("...ij,...j->...i", transforms[..., :3, :3], points[:, None])
+             + transforms[..., :3, 3])
+    return (moved * weights[..., None]).sum(1)

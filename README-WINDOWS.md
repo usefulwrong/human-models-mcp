@@ -1,6 +1,8 @@
 # Human Models MCP on Windows
 
-This unsigned 0.9.1rc1 release candidate targets Windows 11 x64. The normal
+**Windows preview.** Real Windows runtime acceptance for 0.9.1 is pending.
+
+The unsigned Windows bootstrap targets Windows 11 x64. The normal
 setup uses a project-local Python 3.12 runtime. It needs no administrator
 account, Docker Desktop, WSL, Git or developer tools.
 

@@ -29,6 +29,12 @@ pinned BodyParts3D 4.3 mirror under CC BY-SA 2.1 Japan. The browser renders
 the adapted display packs, including visibility, color and context settings.
 [Screenshots, credits and exact source receipt](../docs/demo/README.md#anatomy-explorer)
 
+The [0.9.1 assisted replay](../docs/demo/assisted/README.md) uses
+selected, transformed original FJ and native MS-Human-700 geometry. The
+still and short replay carry the mirror's CC BY-SA 2.1 Japan terms and the
+native model credit. The archive license for its current downloads does
+not establish a uniform license across the historical mirror and tables.
+
 ## Whole-body reference preview
 
 `scripts/atlas_reference.py` uses pinned light and full-resolution MyoSuite

@@ -26,24 +26,25 @@ def store() -> Path:
     return root
 
 
-def run_dir(run_id: str) -> Path:
+def run_dir(run_id: str, *, root: Path | None = None) -> Path:
     if str(UUID(run_id)) != run_id:
         raise ValueError("run_id must be a canonical UUID")
-    path = store() / run_id
-    if is_link(path) or path.resolve().parent != store().resolve():
+    folder = store() if root is None else root
+    path = folder / run_id
+    if is_link(path) or path.resolve().parent != folder.resolve():
         raise ValueError("invalid run location")
     return path
 
 
-def get_run(run_id: str) -> dict:
+def get_run(run_id: str, *, root: Path | None = None) -> dict:
     try:
-        p = run_dir(run_id) / "manifest.json"
+        p = run_dir(run_id, root=root) / "manifest.json"
         if is_link(p) or p.stat().st_size > MAX_ARTIFACT_BYTES:
             return error("invalid_input", "invalid manifest")
         manifest = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(manifest, dict):
             return error("invalid_input", "invalid manifest shape")
-        if manifest.get("status") == "running":
+        if root is None and manifest.get("status") == "running":
             with file_lock(store() / ".executor.lock", blocking=False) as acquired:
                 if acquired:
                     # The executor may have published the final record since our read.
@@ -70,13 +71,14 @@ def interrupt_run(path: Path, manifest: dict) -> dict:
     return manifest
 
 
-def get_artifact(run_id: str, artifact_id: str) -> dict:
-    manifest = get_run(run_id)
+def get_artifact(run_id: str, artifact_id: str, *, root: Path | None = None) -> dict:
+    manifest = get_run(run_id, root=root)
     artifacts = manifest.get("artifacts", {})
     if not flat_name(artifact_id) or artifact_id not in artifacts:
         return error("invalid_input", "artifact_id is not present in this run manifest")
-    p = run_dir(run_id) / artifact_id
-    if is_link(p) or p.resolve().parent != run_dir(run_id).resolve():
+    folder = run_dir(run_id, root=root)
+    p = folder / artifact_id
+    if is_link(p) or p.resolve().parent != folder.resolve():
         return error("invalid_input", "invalid artifact location")
     if not p.is_file():
         return error("integrity_error", "manifest-listed artifact is missing")

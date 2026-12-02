@@ -15,7 +15,7 @@ from .scientific_quantity import CONTACT, DERIVED, PUSHUP_SUMMARY, quantity as q
 from .scientific_quantity import scientific_quantity, sources
 
 
-def get_contact(run_id, part, sample=None, time_s=None, quantity="contact"):
+def get_contact(run_id, part, sample=None, time_s=None, quantity="contact", *, root=None):
     if quantity != "contact":
         result = {**error("unsupported", "only native contact wrench and mapped surface distances are available"),
                   "measurement_status": "UNSUPPORTED"}
@@ -25,7 +25,8 @@ def get_contact(run_id, part, sample=None, time_s=None, quantity="contact"):
     if ((sample is None) == (time_s is None) or sample is not None and type(sample) is not int
             or time_s is not None and (type(time_s) not in (int, float) or not math.isfinite(time_s))):
         return error("invalid_input", "provide exactly one saved sample index or time in seconds")
-    run = get_run(run_id)
+    root_arg = {} if root is None else {"root": root}
+    run = get_run(run_id, **root_arg)
     if "error" in run:
         return run
     if "contact_manifest.json" not in run.get("artifacts", {}):
@@ -33,7 +34,7 @@ def get_contact(run_id, part, sample=None, time_s=None, quantity="contact"):
                 "measurement_status": "UNSUPPORTED"}
 
     def verified(name):
-        result = get_artifact(run_id, name)
+        result = get_artifact(run_id, name, **root_arg)
         if "error" in result:
             raise ValueError(result["error"]["message"])
         expected = sources(run, name)

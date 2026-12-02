@@ -235,10 +235,37 @@ export function installExplorer({ compositeEnabled, chooseComposite, showMesh, m
     try {
       const data = await request("anatomy.identify", {mesh: id, representation, offset, limit: 8});
       if (token !== meshRevision) return;
-      const {mesh} = data;
+      const {mesh, geometry = {}} = data;
       info.textContent += `\n${mesh.identity_status === "DISPUTED" ? "Conflicting FMA claims" : "Source mesh"}` +
         (data.bp_conflict ? ` · BP disagreement (${mesh.bp_id} / ${mesh.obj_representation_id})` : "") +
         `\n${data.candidate_count} candidate concepts · BodyParts3D ${representation.mesh_version}`;
+      if (data.source_coverage) {
+        const row = data.source_coverage;
+        info.textContent += `\n${[row.layer, row.region, row.motion_mode, row.identity_status].filter(Boolean).join(" · ")}`;
+        if (row.motion_reason) info.textContent += `\n${row.motion_reason}`;
+        const anchors = (row.anchor_candidates ?? []).map(anchor =>
+          [anchor.body ?? anchor.anchor_body, anchor.geom ?? anchor.anchor_geom].filter(Boolean).join(" / ")).filter(Boolean);
+        if (anchors.length) info.textContent += `\nSaved motion anchors · ${anchors.join(", ")}`;
+        if (row.binding) info.textContent += `\nBinding frames · ${[row.binding.source_frame,
+          row.binding.anchor_frame, row.binding.world_frame].filter(Boolean).join(" → ")}`;
+      }
+      if (data.motion_readiness) {
+        const readiness = data.motion_readiness;
+        info.textContent += `\nSaved motion · ${readiness.motion_display} · ${readiness.motion_binding}`;
+        if (readiness.related_motion_assets?.length) {
+          info.textContent += `\n${readiness.related_motion_assets.length} comparison assets · SKINNING_ILLUSTRATIVE`;
+        }
+        if (readiness.native_geometry_candidate) {
+          const {body, geom} = readiness.native_geometry_candidate;
+          info.textContent += `\nNative frame candidate · ${body} / ${geom}`;
+        }
+        if (readiness.related_native_actuators?.length) {
+          info.textContent += `\nReviewed native actuator concepts · ${readiness.related_native_actuators
+            .map(item => item.name).join(", ")}`;
+        }
+        if (readiness.geometric_screen) info.textContent += `\nGeometry · ${readiness.geometric_screen}`;
+        if (readiness.reason_codes?.length) info.textContent += `\n${readiness.reason_codes.join(" · ")}`;
+      }
       if (["left", "right"].includes(concept?.side) && ["left", "right"].includes(part?.side) &&
           concept.side !== part.side) {
         info.textContent += `\nLaterality differs: selection is patient ${concept.side}; mesh label is patient ${part.side}.`;
@@ -252,6 +279,9 @@ export function installExplorer({ compositeEnabled, chooseComposite, showMesh, m
           `OBJ header: ${mesh.obj_concept_id ?? "unknown"} · ${mesh.obj_representation_id ?? "unknown"}`,
           `Source: ${mesh.source_id}`,
           `SHA-256: ${mesh.sha256 ?? "unknown"}`,
+          `Source frame: ${geometry.source_frame ?? "unrecorded"}`,
+          `Display: ${geometry.display_available ? `${geometry.layer} · ${geometry.display_frame_verification}` : "unavailable"}`,
+          ...(geometry.display_frame ? [`Source → display (m): ${JSON.stringify(geometry.display_frame.matrix_row_major)}`] : []),
         ].join("\n"));
         text.className = "mesh-sources";
         details.append(text);

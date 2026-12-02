@@ -28,10 +28,24 @@ render_jobs/
 /runtime-environment.json
 node_modules/
 
+# Local environment and temporary files
+.env
+.env.*
+.DS_Store
+*.py[co]
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+*.rej
+*.log
+
 # Operator archives and review tooling
 /handoff/
 /HMM_v0*
 /HMM_Next*
+/HMM_Full_*_Codex_*.zip
 /hmm-*-chatgpt-*.zip
 /scripts/anatomy_lab/build_report.py
 /scripts/anatomy_lab/report_site/

@@ -1,6 +1,6 @@
 --- a/anatomy_lab.py
 +++ b/anatomy_lab.py
-@@ -17,6 +17,7 @@
+@@ -19,6 +19,7 @@
  from pydantic.types import FiniteFloat
  
  from human_models_mcp.results import error
@@ -8,25 +8,27 @@
  
  
  Fma = Annotated[str, Field(pattern=r"^FMA[1-9][0-9]{0,8}$")]
-@@ -179,6 +180,7 @@
-     state_index: int = Field(ge=0, le=400)
-     layers: list[Literal["BODY", "SKELETON", "MUSCLES", "ORGANS", "SKIN", "OVERLAYS"]] = Field(max_length=6)
+@@ -198,7 +199,8 @@
      camera: WholeCamera
+     selected_fj: Fj | None = None
+     selected_fma: Fma | None = None
+     atlas_context: WholeAtlasContext | None = None
 +    muscle: MuscleView | None = None
  
  
  class WholeDiscover(Contract):
-@@ -217,7 +219,8 @@
+@@ -244,8 +246,9 @@
  
  
  Request = Annotated[SourceRequest | Search | ConceptRequest | Resolve | Identify | Spatial | SceneRequest | MotionRequest
--                    | WholeDiscover | WholeOpen | WholeSetView | WholeArtifact | WholeContact,
-+                    | WholeDiscover | WholeOpen | WholeSetView | WholeArtifact | WholeContact
+                     | WholeDiscover | WholeOpen | WholeSetView | WholeArtifact | WholeContact | WholeBinding
+-                    | WholeCoverage | WholeFrame,
++                    | WholeCoverage | WholeFrame
 +                    | MuscleSearch | MuscleSeries | MuscleSelect | MuscleSelection | MuscleRegistration,
                      Field(discriminator="operation")]
  REQUEST = TypeAdapter(Request)
  FMA_ID = TypeAdapter(Fma)
-@@ -918,6 +921,10 @@
+@@ -1055,6 +1058,10 @@
                  from spatial import query
  
                  return query(self, request)
@@ -39,43 +41,35 @@
                      return error("not_installed", "whole-body motion is not installed")
 --- a/moving_transport.py
 +++ b/moving_transport.py
-@@ -20,6 +20,7 @@
+@@ -23,5 +23,6 @@
          self.run_root = Path(run_root)
          self.atlas_sha = atlas_sha
          self.render_sha = render_sha
 +        self.muscles = None
- 
-     def verified(self):
-         raw = read_bounded(self.path, 1 << 20)
-@@ -72,7 +73,9 @@
-         if str(request.run_id) != scene["run_id"]:
-             raise LookupError("no whole-body animation for that run")
+         self.catalog = Path(catalog) if catalog else None
+         self._regions = None
+@@ -153,5 +154,7 @@
          if request.operation == "whole.open":
--            return {"status": "ok", "motion_sha256": self.sha, "motion": scene}
-+            return {"status": "ok", "motion_sha256": self.sha, "motion": scene,
-+                    **({"muscle_analytics": {"shared_selection": self.muscles.selection_path is not None}}
-+                       if self.muscles else {})}
-         if request.operation == "whole.contact":
-             from human_models_mcp.contact_results import get_contact
-             from human_models_mcp.results import error
-@@ -100,5 +103,10 @@
-                 or any(not scene["layers"][layer]["available"] for layer in chosen.layers)
-                 or chosen.camera.position == chosen.camera.target):
-             raise ValueError("invalid moving layers or camera")
--        view = chosen.model_dump(mode="json")
+             opened = {"status": "ok", "motion_sha256": self.sha, "motion": scene}
++            if self.muscles:
++                opened["muscle_analytics"] = {"shared_selection": self.muscles.selection_path is not None}
+             if legacy:
+                 opened["organ_binding"] = legacy.model_dump(mode="json", exclude={"frames"}, exclude_none=True)
+             if self._regions:
+@@ -219,3 +222,8 @@
+                 raise ValueError("saved atlas context differs from the installed source inventory")
 +        if chosen.muscle is not None:
 +            if self.muscles is None:
 +                raise ValueError("muscle analytics are unavailable for this view")
 +            context = self.muscles.context(request.run_id, scene)
 +            self.muscles.validate_view(context, chosen.state_index, chosen.muscle, palette=False)
-+        view = chosen.model_dump(mode="json", exclude={"muscle"} if chosen.muscle is None else set())
+         view = chosen.model_dump(mode="json", exclude_none=True)
          return {"status": "ok", "view": view, "view_sha256": digest(canonical(view))}
 --- a/lab_mcp.py
 +++ b/lab_mcp.py
-@@ -21,6 +21,12 @@
-         installed.whole = WholeMotion(motion, os.environ["HMM_LAB_WHOLE_SHA"],
-                                       os.environ["HMM_LAB_WHOLE_RESULTS"], installed.atlas_sha256,
-                                       os.environ.get("HMM_LAB_WHOLE_RENDER_SHA"))
+@@ -27,5 +27,11 @@
+         if path := os.environ.get("HMM_LAB_MOTION_READINESS"):
+             installed.whole.install_readiness(Path(path), os.environ["HMM_LAB_MOTION_READINESS_SHA"])
 +        if crosswalk := os.environ.get("HMM_LAB_MUSCLE_CROSSWALK"):
 +            from muscle_data import MuscleData
 +
@@ -87,59 +81,59 @@
  
 --- a/site/viewer.js
 +++ b/site/viewer.js
-@@ -59,7 +59,7 @@
- const order = new Map(Object.keys(metadata.parts).map((id, index) => [id, index]));
- const loaded = new Map();
- const loader = new GLTFLoader();
--const whole = wholeMotion({ loader, group: wholeGroup, camera, orbit, invalidate, enter: () => {
-+const whole = wholeMotion({ canvas, loader, group: wholeGroup, camera, orbit, invalidate, enter: () => {
+@@ -117,7 +117,7 @@
+   pick: () => staticGroup.visible ? referenceTargets : [],
+   box: id => bounds([id]).translate(new THREE.Vector3(referenceOffset, 0, 0)),
+ };
+-const whole = wholeMotion({ loader, group: wholeGroup, camera, orbit, invalidate, reference,
++const whole = wholeMotion({ canvas, loader, group: wholeGroup, camera, orbit, invalidate, reference,
+   inspect: id => explorer.identify(id), enter: () => {
    sceneRequest++;
    composite = undefined;
-   frameData = undefined;
-@@ -779,7 +779,11 @@
- canvas.addEventListener("pointerup", e => {
-   const start = pointerStart;
-   pointerStart = undefined;
--  if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1]) > (e.pointerType === "touch" ? 9 : 3) || frameData || whole.active()) return;
-+  if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1]) > (e.pointerType === "touch" ? 9 : 3) || frameData) return;
-+  if (whole.active()) {
-+    whole.inspectPointer(e.clientX, e.clientY);
-+    return;
-+  }
+@@ -904,6 +904,7 @@
    const id = pick(e.clientX,e.clientY)[0];
-   if (id) inspect(id);
+   if (id && whole.active()) void whole.inspectFj(id);
+   else if (id) inspect(id);
++  else if (whole.active() && whole.status().mode !== "static") whole.inspectPointer(e.clientX, e.clientY);
  });
-@@ -811,7 +815,7 @@
+ canvas.addEventListener("pointercancel", () => { pointerStart = undefined; });
+ const queryParams = new URLSearchParams(location.search);
+@@ -933,7 +934,7 @@
  }
  window.hmmViewer = {
    getScene, setScene, setComposite, pick, installMotion, showFrame, render,
 -  whole: { seek: whole.seek, status: whole.status, sample: whole.sample, matrix: whole.matrix, weights: whole.weights,
 +  whole: { seek: whole.seek, status: whole.status, sample: whole.sample, matrix: whole.matrix, weights: whole.weights, muscleHit: whole.muscleHit, diagnosticCamera: whole.diagnosticCamera, faceCenters: whole.faceCenters, project: whole.project, muscleColor: whole.muscleColor, muscleNodes: whole.muscleNodes, muscleState: whole.muscleState, muscleRayAudit: whole.muscleRayAudit,
-     setCamera: whole.setCamera, surfaceAudit: whole.surfaceAudit },
-   visibleFjIds: () => frameData ? [...motionParts.keys()] : pickTargets.map(o => o.name),
-   stats: () => ({revision, ...context.info.render}),
+     setCamera: whole.setCamera, surfaceAudit: whole.surfaceAudit, inspectFj: whole.inspectFj,
+     staticSample: (id, i) => {
+       const mesh = objects.get(id);
 --- a/site/whole_motion.js
 +++ b/site/whole_motion.js
-@@ -1,7 +1,8 @@
+@@ -1,8 +1,9 @@
  import * as THREE from "three";
  import { request } from "./lab_bridge.js";
+ import { wholeAtlas } from "./whole_atlas.js";
 -
--export function wholeMotion({ loader, group, camera, orbit, invalidate, enter }) {
+-export function wholeMotion({ loader, group, camera, orbit, invalidate, enter, reference, inspect }) {
 +import { musclePanel } from "./muscle_panel.js";
 +
-+export function wholeMotion({ canvas, loader, group, camera, orbit, invalidate, enter }) {
++export function wholeMotion({ canvas, loader, group, camera, orbit, invalidate, enter, reference, inspect }) {
    const el = id => document.getElementById(id);
    const timeline = el("whole-timeline");
    const layerPanel = el("whole-layers");
-@@ -64,15 +65,23 @@
-   }
+@@ -101,7 +102,7 @@
    contactPart.addEventListener("change", clearContact);
    let clip, mixer, action, rig, run, layers, index, cameraName, motionSha;
+   let organBinding, organGroups = [], savedFma;
 -  let pending = 0;
 +  let pending = 0, analytics, verifiedAsset;
    let started, offset, clock = 0;
    const nodes = new Map();
-   const scratch = new THREE.Vector3();
+   const fjNodes = new Map();
+@@ -110,6 +111,13 @@
+     rig.visible = mode !== "static";
+     invalidate();
+   } });
 +  const chestViews = {
 +    chest_right: {position: [1.76, .30, 1.12], target: [1.23, .40, 0], fov: 35},
 +    chest_left: {position: [1.76, .30, -1.12], target: [1.23, .40, 0], fov: 35},
@@ -149,22 +143,24 @@
 +    stateIndex: () => run.frames[index].state_index, seek, invalidate, showLayers, focus });
  
    function currentView() {
+     const selection = organSelect.value;
+@@ -117,6 +125,7 @@
      return {
        schema_version: "hmm.anatomy.motion-view/1", run_id: run.run_id, motion_sha256: motionSha,
        state_index: run.frames[index].state_index, layers: [...layers],
 +      ...(panel.settings() ? { muscle: panel.settings() } : {}),
        camera: { position: camera.position.toArray(), target: orbit.target.toArray(), fov: camera.fov },
-     };
-   }
-@@ -84,6 +93,7 @@
-         `${part} ${(1000 * value).toFixed(2)} mm`);
-       el("whole-time").textContent += ` · ${frame.floor_contact_count} loaded contacts · ${distances.join(" · ")}`;
-     }
+       ...(selection.startsWith("FJ") ? { selected_fj: selection } : {}),
+       ...(savedFma ? { selected_fma: savedFma } : {}),
+@@ -152,6 +161,7 @@
+     const object = fjNodes.get(fj);
+     el("source-motion-frame").textContent = object && atlas.mode() !== "static" ?
+       `${fj} · sampled saved state #${frame.state_index}` : "";
 +    panel.frame(exact);
    }
  
    function pause() {
-@@ -98,6 +108,7 @@
+@@ -166,6 +176,7 @@
      index = next;
      pose(run.frames[index].frame_time - run.frames[0].frame_time);
      readout(true);
@@ -172,8 +168,15 @@
    }
  
    function animate(now) {
-@@ -126,15 +137,40 @@
-     invalidate();
+@@ -195,5 +206,5 @@
+   function resetCamera(mode = atlas.mode()) {
+-    if (mode === "dynamic") return setCamera(run.cameras[cameraName]);
++    if (mode === "dynamic") return setCamera(cameraView(cameraName));
+     const position = mode === "all" ? [.52, 1.00, 4.30] : [-.55, 1.07, 2.98];
+     const target = mode === "all" ? [.52, .78, 0] : [-.55, .85, 0];
+     setCamera({ position, target, fov: 40 });
+@@ -251,7 +262,26 @@
+       .concat(ids.filter(id => reference.layer(id) === "skin")))];
    }
  
 +  function focus(ids) {
@@ -197,7 +200,11 @@
 +    const visible = panel.settings()?.isolate ? new Set(panel.shown()) : null;
 +    const selected = o => o.userData.layer === "MUSCLES";
      rig.traverse(o => {
-       if (o.userData.layer) o.visible = layers.has(o.userData.layer);
+       const layer = o.userData.layer;
+       if (layer) o.visible = layers.has(layer);
+@@ -271,6 +301,9 @@
+         }
+       }
      });
 +    if (visible) for (const [id, object] of nodes) {
 +      if (object.isMesh && selected(object)) object.visible &&= visible.has(id);
@@ -205,6 +212,7 @@
      invalidate();
    }
  
+@@ -369,5 +402,8 @@
    function dispose() {
      pause();
 +    panel.close();
@@ -213,7 +221,7 @@
      controls.hidden = true;
      contact.hidden = true;
      contactValue.textContent = "";
-@@ -163,16 +199,20 @@
+@@ -408,16 +444,20 @@
      let chosen;
      if (view) chosen = (await request("whole.set_view", { run_id: runId, view })).view;
      const artifact = candidate.artifacts["motion.glb"];
@@ -244,9 +252,9 @@
      if (!isCurrent()) return;
      const gltf = await loader.parseAsync(bytes, "");
      if (!isCurrent()) {
-@@ -187,11 +227,18 @@
-     enter();
-     run = candidate;
+@@ -445,11 +485,18 @@
+         organs: [...(organBinding?.organs ?? []), ...organGroups.flatMap(region => region.organs)] };
+     }
      motionSha = result.motion_sha256;
 +    analytics = result.muscle_analytics;
 +    panel.open(analytics);
@@ -261,11 +269,11 @@
 +        if (mesh) mesh.userData.layer = o.userData.layer;
 +        nodes.set(id, mesh || o);
 +      }
+       if (o.isMesh && o.userData.fj_id && o.userData.source_sha256) fjNodes.set(o.userData.fj_id, o);
        if (o.isSkinnedMesh) o.frustumCulled = false;
      });
-     clip = gltf.animations[0];
-@@ -241,7 +288,7 @@
-       }));
+@@ -515,7 +562,7 @@
+     }
      cameraName = run.default_camera;
      el("whole-camera").value = cameraName;
 -    setCamera(chosen?.camera ?? run.cameras[cameraName]);
@@ -273,28 +281,15 @@
      controls.hidden = false;
      contact.hidden = !run.contact;
      clearContact();
-@@ -235,6 +282,7 @@
-     layerPanel.hidden = false;
-     showLayers();
+@@ -537,6 +584,7 @@
      seek(chosen ? run.frames.findIndex(f => f.state_index === chosen.state_index) : 0);
-+    if (chosen?.muscle) await panel.inspect(chosen.muscle.display_node, chosen.muscle);
+     await atlas.open(run.run_id, result.source_coverage, chosen?.atlas_context);
+     if (isCurrent() && chosen?.atlas_context?.selected_fj) await inspectFj(chosen.atlas_context.selected_fj);
++    if (isCurrent() && chosen?.muscle) await panel.inspect(chosen.muscle.display_node, chosen.muscle);
    }
  
    el("whole-play").addEventListener("click", () => {
-@@ -253,17 +301,65 @@
-   timeline.addEventListener("input", () => seek(Number(timeline.value)));
-   el("whole-camera").addEventListener("change", event => {
-     cameraName = event.target.value;
--    setCamera(run.cameras[cameraName]);
-+    setCamera(cameraView(cameraName));
-   });
- 
-   return {
--    open, dispose, seek, currentView, setCamera, active: () => !!rig, reset: () => setCamera(run.cameras[cameraName]),
-+    open, dispose, seek, currentView, setCamera, active: () => !!rig, reset: () => setCamera(cameraView(cameraName)),
-     status: () => run && { frame: run.frames[index], duration: clip.duration, clock, playing: !!pending,
-       layers: [...layers], nodeCount: nodes.size },
-     sample: (node, vertices) => {
+@@ -567,6 +615,54 @@
        const object = nodes.get(node);
        return vertices.map(i => object.getVertexPosition(i, scratch).applyMatrix4(object.matrixWorld).toArray());
      },
@@ -360,10 +355,11 @@
      </div>
    </section>
    <aside class="inspect" aria-labelledby="inspection-title">
-@@ -94,6 +94,50 @@
-       <div id="whole-layer-options"></div>
+@@ -120,6 +120,50 @@
+         <button type="button" id="whole-coverage-more" hidden>More source objects</button>
+       </details>
        <button id="whole-static" type="button">Return to static atlas</button>
-     </section>
++    </section>
 +    <details id="muscle-browser" hidden>
 +      <summary>Muscles</summary>
 +      <form id="muscle-search">
@@ -407,13 +403,12 @@
 +        <p id="muscle-legend" hidden></p>
 +      </div>
 +      <p id="muscle-note" class="muted"></p>
-+    </section>
+     </section>
      <details id="display">
        <summary>Display layers</summary>
-       <p id="layer-scope" class="muted"></p>
 --- a/site/style.css
 +++ b/site/style.css
-@@ -172,3 +172,16 @@
+@@ -189,6 +189,19 @@
  
  #whole-layer-options { display: grid; gap: .35rem; margin: .5rem 0; }
  #whole-timeline { width: clamp(5rem, 14vw, 12rem); vertical-align: middle; }
@@ -430,3 +425,6 @@
 +#muscle-results { max-height: 15rem; overflow: auto; }
 +#muscle-results button { text-align: left; }
 +#muscle-search input, #muscle-window input { max-width: 8rem; }
+ #whole-organ,#whole-catalog-part { width: 100%; min-width: 0; }
+ main:has(#whole-controls:not([hidden])) .inspect { grid-template-columns: minmax(0, 1fr); }
+ #whole-atlas label, #whole-coverage label { display: block; }

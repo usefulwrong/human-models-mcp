@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="masthead">
-  <div class="brand"><span class="mark" aria-hidden="true">+</span><div><span class="product">HUMAN MODELS MCP · 0.9.1rc1</span><h1>Anatomy Explorer</h1></div></div>
+  <div class="brand"><span class="mark" aria-hidden="true">+</span><div><span class="product">HUMAN MODELS MCP</span><h1>Anatomy Explorer</h1></div></div>
   <div class="files">
     <button id="export" type="button">Save scene</button>
     <label class="file-button" for="import">Open scene</label><input type="file" id="import" accept="application/json,.json" aria-label="Open scene">
@@ -87,11 +87,38 @@
     <section id="mesh-panel" aria-labelledby="mesh-title" hidden>
       <h3 id="mesh-title">Mesh identity</h3>
       <output id="constituent-info" aria-live="polite"></output>
+      <output id="source-motion-frame"></output>
       <div id="mesh-candidates"></div>
     </section>
     <button id="whole-open" type="button">Open saved motion replay</button>
     <section id="whole-layers" aria-label="Motion layers" hidden>
       <div id="whole-layer-options"></div>
+      <div id="whole-atlas" hidden>
+        <label>Atlas display <select id="whole-atlas-mode">
+          <option value="dynamic">Saved motion</option>
+          <option value="static">Static reference</option>
+          <option value="all">Motion and static reference</option>
+        </select></label>
+        <div id="whole-atlas-filters" hidden>
+          <p class="muted">The upright source atlas is shown at the same scale beside the replay.</p>
+          <div id="whole-atlas-layers" role="group" aria-label="Static reference layers"></div>
+          <label>Static skin opacity <input type="range" id="whole-atlas-skin" min="5" max="100" value="18"></label>
+        </div>
+        <output id="whole-atlas-status" role="status"></output>
+      </div>
+      <details id="whole-coverage" hidden>
+        <summary>Find original source objects</summary>
+        <form id="whole-coverage-search">
+          <label>Keyword or identifier <input name="query" maxlength="120"></label>
+          <label>Layer <select name="layer"><option value="">All layers</option></select></label>
+          <label>Patient side <select name="side"><option value="">Any side</option><option>left</option><option>right</option><option>midline</option><option>unpaired</option><option>unknown</option></select></label>
+          <label>Anatomical region <select name="region"><option value="">All regions</option></select></label>
+          <button type="submit">Find source objects</button>
+        </form>
+        <output id="whole-coverage-status" role="status"></output>
+        <div id="whole-coverage-results"></div>
+        <button type="button" id="whole-coverage-more" hidden>More source objects</button>
+      </details>
       <button id="whole-static" type="button">Return to static atlas</button>
     </section>
     <details id="display">
@@ -99,8 +126,15 @@
       <p id="layer-scope" class="muted"></p>
       <button id="layer-overview" type="button" hidden>Open atlas overview</button>
       <output id="layer-status" role="status"></output>
+      <label id="patient-side-control" hidden>Patient side
+        <select id="patient-side">
+          <option value="">All recorded sides</option><option value="left">Left</option>
+          <option value="right">Right</option><option value="unknown">Unspecified</option>
+        </select>
+      </label>
       <div id="layers" role="group" aria-label="Layers"></div>
       <label id="opacity-control" hidden>Context opacity <input type="range" id="opacity" min="5" max="100" step="5" value="20"></label>
+      <label id="skin-opacity-control" hidden>Skin opacity <input type="range" id="skin-opacity" min="5" max="100" value="18"></label>
     </details>
     <details id="technical">
       <summary>Sources &amp; advanced controls</summary>

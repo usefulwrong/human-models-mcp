@@ -5,6 +5,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from zipfile import ZipFile, ZipInfo
 
 import pytest
@@ -174,6 +175,28 @@ def test_composite_limits_and_cache_mismatch(composite):
     path.unlink()
     assert call("scene.export", scene=scene)["status"] == "integrity_error"
 
+
+def test_static_fj_view_pins_layer_and_metadata(composite):
+    from anatomy_lab import canonical
+
+    atlas, call, _, pack_dir = composite
+    source, _, items, _ = atlas.display
+    parts = {row["fj_id"]: {"fj": row["fj_id"], "sha256": row["sha256"], "layer": "organ"}
+             for row in atlas.catalog["meshes"] if row["fj_id"] in items}
+    camera = {"frame": "packed_atlas_m", "position": [0, 1, 2], "target": [0, 1, 0], "up": [0, 1, 0]}
+    (pack_dir.parent / "scenes.json").write_bytes(canonical({"source_sha256": source, "parts": parts,
+        "scenes": {"whole-anterior": {"camera": camera}}}))
+    partial = call("scene.create", static_view={"layers": ["organ"], "fj_ids": ["FJ2", "FJ1", "FJ1"]})
+    assert partial["scene"]["static_view"]["fj_ids"] == ["FJ1", "FJ2"]
+    assert partial["static_selection"]["visible_fj_ids"] == ["FJ1"]
+    assert partial["static_selection"]["missing_fj_sample"] == ["FJ2"]
+    assert partial["static_selection"]["coverage"] == "PARTIAL"
+    assert call("scene.export", scene=partial["scene"]) == partial
+    assert call("scene.export_blender", scene=partial["scene"])["status"] == "not_installed"
+    assert call("scene.create", static_view={"layers": ["lymphatic"]})["status"] == "unsupported"
+    partial["scene"]["static_view"]["display_metadata_sha256"] = "0" * 64
+    assert call("scene.export", scene=partial["scene"])["status"] == "integrity_error"
+
 def test_mesh_identity_keeps_competing_claims_and_membership_separate(composite):
     _, call, representation, _ = composite
     response = call("anatomy.identify", mesh="FJ1", representation=representation, limit=2)
@@ -188,6 +211,16 @@ def test_mesh_identity_keeps_competing_claims_and_membership_separate(composite)
     assert member["id"] == "FMA1" and not member["identity_claims"]
     assert len(member["memberships"]) == 2 and page["next_offset"] is None
     assert call("anatomy.identify", mesh="FJ999", representation=representation)["status"] == "unknown"
+
+
+def test_motion_binding_distinguishes_conflicting_and_known_source_fj(composite):
+    atlas, call, _, _ = composite
+    atlas.whole = SimpleNamespace(coverage=None,
+                                  call=lambda request: {"status": "ok", "anatomy_id": request.anatomy_id})
+    fields = {"run_id": "12345678-1234-1234-1234-123456789012", "state_index": 0}
+    assert call("whole.binding", anatomy_id="FJ1", **fields)["status"] == "identity_conflict"
+    assert call("whole.binding", anatomy_id="FJ2", **fields)["status"] == "ok"
+    assert call("whole.binding", anatomy_id="FJ999", **fields)["status"] == "unsupported"
 
 
 def test_composite_display_roundtrip_preserves_original_document(composite):

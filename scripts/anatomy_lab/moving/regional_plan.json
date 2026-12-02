@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "FMA7088": {
+      "label": "Heart · right atrial wall and tricuspid leaflets",
+      "region": "thorax",
+      "parts": ["FJ2421", "FJ2433", "FJ2439"],
+      "existing": ["FJ2439"],
+      "preferred": "sternum_cage",
+      "anatomical_basis": "The anterior and posterior leaflets share the tricuspid valve (FMA7234). Both lie adjacent to the source right atrial wall. This is a fixed right atrial–valvular subset. The septal leaflet and surrounding chamber surfaces are outside the selection."
+    },
+    "FMA7309": {
+      "label": "Right lung · upper-lobe bronchial subset",
+      "region": "thorax",
+      "parts": ["FJ2453", "FJ2454", "FJ2458"],
+      "existing": [],
+      "preferred": "thoracic6_spine",
+      "anatomical_basis": "Anterior, apical and posterior proximal branch surfaces are on the source patient right and adjacent at their junction. Other FJ with the same concepts include distal fragments and near-coincident alternative surfaces. The posterior rib/vertebral frame carries the selected airway geometry. Parenchyma and ventilation are unavailable."
+    },
+    "FMA7310": {
+      "label": "Left lung · upper-lobe bronchial subset",
+      "region": "thorax",
+      "parts": ["FJ2443", "FJ2444", "FJ2447"],
+      "existing": [],
+      "preferred": "thoracic6_spine",
+      "anatomical_basis": "Anterior, apical and posterior proximal branch surfaces are on the source patient left and adjacent in the upper-lobe airway geometry. Other source fragments and alternative surfaces stay static. The posterior rib/vertebral frame carries the selected airway geometry. Parenchyma and ventilation are unavailable."
+    }
+  },
+  "vessel_references": {
+    "FJ2655": "Coronary sinus, heart-side reference for an already overlapping surface",
+    "FJ3040": "Right inferior pulmonary vein trunk, heart/lung boundary reference",
+    "FJ2925": "Left superior pulmonary vein trunk, heart/lung boundary reference",
+    "FJ2944": "Left inferior pulmonary vein trunk, heart/lung boundary reference"
+  },
+  "limits": {
+    "centroid_residual_m_max": 0.035,
+    "convex_cage_fraction_min": 0.95,
+    "cage_plane_distance_m": 0.0001,
+    "rotation_matrix_abs_max": 1e-9,
+    "edge_length_error_m_max": 1e-9,
+    "enclosed_volume_relative_error_max": 1e-9,
+    "relative_matrix_abs_max": 1e-9,
+    "source_to_display_point_m_max": 0.0001,
+    "new_bone_intersection_pairs_max": 0,
+    "new_selected_organ_interface_pairs_max": 0,
+    "source_adjacency_m_max": 0.002,
+    "boundary_near_reference_m": 0.002
+  }
+}

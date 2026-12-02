@@ -63,14 +63,24 @@ class LabHandler(SimpleHTTPRequestHandler):
             return
         if self.server.static_only:
             return super().do_GET()
+        if self.path == "/" and os.environ.get("HMM_LAB_DEFAULT_MOTION") == "1":
+            self.send_response(302)
+            self.send_header("Location", "/?motion=whole")
+            self.end_headers()
+            return
         url = urlsplit(self.path)
         if url.path.startswith("/api/whole/"):
             try:
                 name, expected = url.path.removeprefix("/api/whole/").split("/")
-                if self.server.registry.whole is None:
+                whole = self.server.registry.whole
+                if whole is None:
                     raise LookupError("whole-body motion unavailable")
+                scene = whole.verified()
+                if {"bindings.json", "anatomy-regions.json", "anatomy-batch.json", "anatomy-anchors.json"} & scene["artifacts"].keys():
+                    whole.binding_inventory(scene)
+                whole.skinning_registry(scene)
                 with ExitStack() as opened:
-                    stream, metadata = opened.enter_context(self.server.registry.whole.open_artifact(name))
+                    stream, metadata = opened.enter_context(whole.open_artifact(name, scene))
                     if expected != metadata["sha256"]:
                         raise ValueError("incorrect artifact identity")
                     self.send_response(200)
@@ -131,11 +141,16 @@ class LabHandler(SimpleHTTPRequestHandler):
         except (ValidationError, ValueError):
             self.reply(400, error("invalid_input", "invalid typed request"))
             return
+        if self.path == "/api/motion" and (not isinstance(request, SceneRequest)
+                                          or request.operation != "scene.export" or not request.scene
+                                          or not request.scene.motion):
+            self.reply(400, error("invalid_input", "a motion scene document is required"))
+            return
+        if isinstance(request, SceneRequest) and request.operation == "scene.export_blender" and self.server.lan:
+            self.reply(403, error("unsupported", "Blender export requires loopback access"))
+            return
         result = self.server.registry.call(request)
         if self.path == "/api/motion" and result["status"] == "ok":
-            if not isinstance(request, SceneRequest) or request.operation != "scene.export" or not request.scene.motion:
-                self.reply(400, error("invalid_input", "a motion scene document is required"))
-                return
             data = read_bounded(self.server.registry.motion_path, 4 * 1024 * 1024)
             if digest(data) != request.scene.motion.motion_sha256:
                 self.reply(409, error("integrity_error", "motion artifact changed during the request"))

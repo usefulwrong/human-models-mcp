@@ -32,16 +32,19 @@ def side(label):
     return next(iter(sides)) if len(sides) == 1 else "unknown"
 
 
-def obj2fma(up, pins):
+def obj2fma(up, pins, *, references=False):
     allowed = {p["fj_id"] for p in pins}
     body = (up / "mirror-obj2FMA.html").read_text(encoding="utf-8")
     rows = {}
-    for row in re.findall(r"<tr>\s*(.*?)\s*</tr>", body, re.S):
+    for index, row in enumerate(re.findall(r"<tr>\s*(.*?)\s*</tr>", body, re.S), 1):
         values = {key: html.unescape(value).strip() for key, value in
                   re.findall(r'<td class="([^"]+)">(.*?)</td>', row, re.S)}
         if values.get("art_id") in allowed:
             fj = values["art_id"]
             assert fj not in rows, fj
+            if references:
+                values["source_row"] = index
+                values["source_row_sha256"] = hashlib.sha256(row.encode()).hexdigest()
             rows[fj] = values
     assert rows.keys() == allowed
     return rows

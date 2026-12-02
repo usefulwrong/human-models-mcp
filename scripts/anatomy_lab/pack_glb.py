@@ -55,6 +55,7 @@ def render_color(key, layer):
 
 
 parts = {}
+frame = None
 for e in index["elements"]:
     name, layer = e["k"], e["t"]
     raw = receipt["files"][name]
@@ -68,6 +69,22 @@ for e in index["elements"]:
     np.divide(normal, norm[:, None], where=(norm != 0)[:,None], out=normal)
     normal[norm == 0] = [0., 0., 1.]
     local = inds - low
+    if name == "FJ1228":
+        # The pinned packer orients and centres the atlas without emitting its affine.
+        with (target / "meshes" / (name + ".obj")).open("rb") as stream:
+            source = np.asarray([line.split()[1:] for line in stream if line.startswith(b"v ")], np.float32)
+        if len(source) != len(points):
+            raise ValueError("Display frame anchor vertex count changed")
+        homogeneous = np.column_stack((source.astype(float) / 1000, np.ones(len(source))))
+        fit, _, rank, _ = np.linalg.lstsq(homogeneous, points, rcond=None)
+        residual = float(np.max(np.abs(homogeneous @ fit - points)))
+        if (rank != 4 or residual > 1e-6 or not np.isclose(np.linalg.det(fit[:3]), 1, atol=1e-4)
+                or not np.allclose(fit[:3] @ fit[:3].T, np.eye(3), atol=1e-4)):
+            raise ValueError("Display frame anchor does not establish a proper millimetre-to-metre transform")
+        frame = {"source": "bp3d_4_3_native_mm", "target": "packed_atlas_m", "anchor_fj": name,
+                 "matrix_row_major": np.vstack((np.column_stack((fit[:3].T / 1000, fit[3])),
+                                                [0, 0, 0, 1])).tolist(),
+                 "anchor_max_residual_m": residual, "verification": "PACKER_ANCHOR_FIT"}
     color = render_color(name, layer)
     materials.append({"name":name,"doubleSided":True,"pbrMetallicRoughness":{
         "baseColorFactor":[*color,1], "metallicFactor":0,"roughnessFactor":1}})
@@ -158,6 +175,7 @@ for edge in catalog["relations"]:
             {"fma": f"FMA{object_id}", "label": labels[object_id]})
 site.joinpath("scenes.json").write_text(json.dumps({"source_sha256":digest,"scenes":scenes,"parts":parts,
     "bbox":index["bbox"],"relationships":relationships,"dataset":receipt["dataset"],"license":receipt["license"],
-    "attribution":receipt["attribution"],"source_pin":receipt["source_pin"]},separators=(",",":"))+"\n", encoding="utf-8", newline="\n")
+    "attribution":receipt["attribution"],"source_pin":receipt["source_pin"],
+    **({"frame": frame} if frame else {})},separators=(",",":"))+"\n", encoding="utf-8", newline="\n")
 print(json.dumps({"parts":len(parts),"triangles":sum(r["triangles"] for r in parts.values()),
                   "glb_bytes":site.joinpath("atlas.glb").stat().st_size,"source_sha256":digest}))

@@ -25,5 +25,5 @@ not evidence of a new LLM conversation or biological validity.
 [Tool guide](../../docs/MCP_API.md) · [Rendering](../../docs/RENDERING.md) ·
 [Reproducibility](../../docs/REPRODUCIBILITY.md)
 
-The 0.9.0rc2 Research Preview runtime uses Python 3.12 and the MCP SDK pinned
+The Linux runtime uses Python 3.12 and the MCP SDK pinned
 in `requirements.lock`. [Anatomy Lab SDK example](../../docs/V09_ANATOMY_LAB.md#query-anatomy_lab)

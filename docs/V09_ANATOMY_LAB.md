@@ -96,6 +96,53 @@ documents omit these fields and retain their previous canonical hash.
 Direct FJ or preset views use `hmm-viewer-spike/1`. The existing loader
 supports that format with the corresponding asset inventory.
 
+## Save and export the full static atlas
+
+In the atlas overview, select layers and optionally choose the recorded
+patient side. Use **Skin opacity** while internal layers are visible. **Save
+scene** records the visible layer filter, patient side, camera and display
+identity as `hmm.anatomy.scene/1`. Previously saved preview and composite
+documents remain supported by their existing loaders.
+
+For an overview with every installed display layer, call `scene.create` with
+`"static_view": {}`. Set `static_view.layers` to display layer names, `side`
+to `left`, `right` or `unknown`, or `fj_ids` to up to 1,024 exact FJ IDs. Each
+filter is optional. The reply includes the visible FJ inventory and coverage.
+`scene.select` can replace a validated view, and `scene.export` can validate
+and normalize a saved document. `anatomy.identify` includes the source and
+display frames when the provisioned display records them. Geometry packs
+are fetched on demand.
+
+Set `HMM_LAB_BLENDER_BIN` to the absolute path of a local Blender 4.5
+executable. Set `HMM_LAB_BLENDER_EXPORT_DIR` to an absolute local output
+directory outside the served site. Send `scene.export_blender` with a static
+or composite `scene` from the registry over CLI, MCP stdio or loopback HTTP.
+The operator can open the returned `relative_path` under the configured
+output directory. `receipt.json` pins the result and records the visible
+selection. The `.blend` includes all verified display meshes as separate
+editable FJ objects. It restores the submitted visibility, camera and
+opacity on open. The output also records BodyParts3D attribution and the
+source SHA-256 on each object. Results are static and carry the geometry
+license. The operator owns the local export store and its disk use.
+
+Use the same pinned cache and installation for the source census.
+
+```sh
+python scripts/anatomy_lab/audit_static.py "$HMM_LAB_INSTALL" \
+  "$HMM_LAB_SOURCE_CACHE/upstream" "$HMM_LAB_CENSUS"
+```
+
+The census compares original OBJ bytes, indices and coordinates against the
+display packs. A Blender reopen and a browser session provide independent
+evidence of exportability and selection. Display layers are navigation labels.
+
+For an independently audited saved run, the operator can attach a local
+`hmm.anatomy.motion-readiness/1` receipt with `HMM_LAB_MOTION_READINESS` and
+`HMM_LAB_MOTION_READINESS_SHA`. The receipt must match the installed catalog,
+MotionScene and trajectory. `anatomy.identify` returns the matching per-FJ
+record. A related illustrative MyoSuite node refers to separate geometry in
+the existing MotionScene. The receipt provides inspection metadata only.
+
 To use current viewer sources with an existing composite installation,
 stage a separate site. Keep the installed pack manifest and file names
 intact. A legacy 17-pack site requires reprovisioning.
@@ -465,3 +512,303 @@ The [scientific quantity receipt](SCIENTIFIC_QUANTITY_CONTRACT.md) records
 the exact saved sample, numerical definitions and artifact hashes behind
 the inspector and Blender export. The [reference parameter inventory](REFERENCE_MODEL_PARAMETERS.md)
 describes the inputs eligible for bounded engineering checks.
+
+## Illustrative cranial motion
+
+The optional cranial pilot replays two original BodyParts3D 4.3 hippocampal
+surfaces, left `FJ1759` / `FMA72714` and right `FJ1807` / `FMA72713`.
+They are partial members of brain `FMA50801`. The registration uses four
+pinned cranial-vault meshes and the compiled `skull` geometry on
+`head_neck`. Its status is `EXPERIMENTAL_UNVERIFIED`. The animation is
+`RIGID_FOLLOW_ILLUSTRATIVE` with `human_validation=NOT_VALIDATED`.
+All other source meshes are accessible in the static atlas.
+
+Create a derivative of the verified whole-body `pushup_flat_palm` clip
+in a fresh directory, with the same run UUID under the saved results store.
+Use the recorded MuJoCo version and pinned model.
+
+```sh
+PYTHONPATH="$PWD/src:$PWD/scripts/anatomy_lab:$PWD/scripts" \
+  python scripts/anatomy_lab/moving/organ_motion.py \
+  --atlas "$atlas" --run-root "$results" --motion "$motion" \
+  --motion-sha "$motion_sha" --output "$organ_clip"
+```
+
+Install `$organ_clip/motion.json` via `HMM_LAB_WHOLE` and its SHA-256 via
+`HMM_LAB_WHOLE_SHA`. For rollback, configure the original MotionScene,
+its SHA-256 and its matching optional render and readiness receipts.
+An installation without a binding serves the original motion and static
+atlas. A binding must match the installed catalog, model, run,
+trajectory and saved-state fingerprints before the server advertises it.
+
+In the whole-body viewer, enable **Organs · illustrative** or select a
+listed component. The focus button uses the selected organ's current mesh
+bounds. Use the layer controls and skeleton and muscle opacity to see
+internal structures. Save views with `selected_fj` and `state_index`.
+Older motion views can omit `selected_fj`. **Return to static atlas**
+reopens the full static Explorer in the same session.
+
+MCP `whole.discover` lists the moving FJ when the binding is installed.
+`whole.open` supplies the registration and inventory, and
+`whole.binding` accepts `run_id`, `anatomy_id` (FMA or FJ), and the exact
+`state_index`. It returns each matching source identity, the exact
+saved-state fingerprint and the reference-to-world matrix. An installed
+identity without a binding reports `NOT_ANIMATED`. `whole.artifact`
+returns verified artifact references for `bindings.json`, `motion.glb`
+and the optional `scene.blend`.
+
+The typed `hmm.anatomy.binding/1` packet groups the listed meshes under
+one rigid anchor. It pins the catalog, model, model recipe, original
+MotionScene, trajectory, source mesh digests, reference skull geometry
+and neutral qpos. Each row gives its primary FMA, the composite FMA,
+patient side and exact GLB node. The separately SHA-256 verified packet
+also includes the rest registration and each saved-state matrix. The mesh
+uses original BodyParts3D local coordinates scaled from millimetres to
+metres. Matrices are row-major arrays applied to column vectors.
+
+The neutral pose uses compiled default qpos. A fixed proper basis maps
+atlas left, posterior and superior to MuJoCo +Y, −X and +Z, respectively.
+A translation-only, bidirectional trimmed surface fit uses the superior
+half of each vault's vertical range and preserves the midsagittal plane.
+The packet records fit residuals in metres. The packed static atlas has
+its own source-to-display matrix. The motion builder reads the verified
+original OBJ geometry directly. For neutral-to-pose following, multiply
+`anchor_world(state) @ inverse(anchor_world(neutral)) @ source_world(neutral)`.
+The GLB prepends the right-handed Z-up to Y-up conversion. Blender imports
+the same animation and converts it back to Z-up metres.
+
+Use the existing `moving/blender.py` build command for the derivative,
+then reopen the resulting `render/scene.blend` in a fresh Blender
+process with the script's `verify` operation. Each bound FJ is an editable
+animated object in `ORGANS`, with source identity, binding SHA-256 and
+registration metadata. The check compares sampled world points over all
+saved frames. The fitted vault samples do not establish homologous
+landmarks, intracranial tissue behaviour or human kinematics.
+
+## Atlas-wide motion readiness
+
+The readiness ledger covers every FJ in the pinned static census. It
+preserves FMA and BP claims, patient-side evidence and the geometry
+digest. A source row can carry an exact-label skeletal candidate, a
+measured neutral geometry fit, a saved-state surface-overlap result,
+a reviewed native muscle concept or a separate derived display asset.
+The `motion_display` field records actual source animation.
+
+The optional cranial expansion uses the same neutral fit and head frame
+as the two-component pilot. Reopen the pilot Blender scene and run
+`moving/cranial_screen.py` against the installed atlas, pilot
+`motion.json` and pilot `bindings.json`. Supply the resulting receipt
+to `organ_motion.py` with `--cranial-screen` and
+`--cranial-screen-sha`. The builder verifies the rest and saved-state
+matrix fingerprints and publishes the passing source FJ. Source
+overlaps are preserved and identified in the selector. The screen
+measures triangle crossings against native skeleton meshes and tests
+declared sides in the source frame.
+
+Run `moving/atlas_motion_mapping.py` with the atlas, resulting
+MotionScene and its SHA-256, saved run store, and the complete hashed
+static census. Optional `--crosswalk` and `--crosswalk-sha` accept
+the existing muscle crosswalk rebuilt for this exact run and clip.
+The output includes neutral bone fit matrices and held-out
+bidirectional distances. A held-out vertex sample measures geometric
+agreement. Registration to homologous anatomical landmarks requires
+independent observations.
+
+Reopen the same Blender animation and run `moving/bone_screen.py`
+with the atlas, MotionScene, generated bone-fit receipt and its
+SHA-256. It compares each individual source bone hypothesis against
+native neighbours across the saved states. It counts newly intersecting
+pairs where the native counterpart has zero overlap. Supply that
+receipt to the mapping builder with `--bone-screen` and
+`--bone-screen-sha` to attach the result to each fitted FJ.
+The overlap test does not establish containment or joint clearance.
+
+Install the combined `MOTION_READINESS.json` with
+`HMM_LAB_MOTION_READINESS` and `HMM_LAB_MOTION_READINESS_SHA`.
+Explorer and MCP `anatomy.identify` expose the per-FJ records.
+`whole.discover` reports ledger inventory size and installed moving
+source FJ. Source meshes with identity conflicts, geometric fits
+awaiting independent review, and structures without supported
+registration remain available in the static atlas.
+
+### Thoracic rigid-follow replay
+
+The optional regional binding `hmm.anatomy.binding/2` lives in
+`anatomy-regions.json` beside the existing cranial `bindings.json`.
+The two registries can coexist. The thoracic pilot binds the original
+right atrial wall (FJ2439, BP21422, FMA9457) as a partial representation
+of Heart (FMA7088). Coverage comes from the pinned BodyParts3D sources.
+The atlas retains the other components.
+
+Use `moving/visceral_motion.py prepare` with the pinned atlas, saved run
+store and legacy MotionScene. Run `moving/visceral_screen.py` in Blender
+on the candidate folder. The screen compares fits to thoracic surface
+centroids and to the thoracic spine, then checks both against the native
+thoracic cage at every saved state. Use `visceral_motion.py publish`
+with the candidate folder and the screen SHA-256 to build a separate
+MotionScene. The previous installation remains available under its exact
+path and hash. Install the derivative by changing `HMM_LAB_WHOLE` and
+`HMM_LAB_WHOLE_SHA` together with the corresponding optional receipts.
+
+Choose **Heart · FMA7088 · PARTIAL** or **FJ2439** in **Organs ·
+illustrative**. To see it inside the rib cage, hide **Muscles**, reduce
+the skeleton opacity and focus the selected structure. Skin is available
+in the static atlas. Saved views pin the run, state index, scene SHA-256,
+selected FMA or FJ, layer visibility and camera.
+
+`whole.binding` accepts the group FMA, the component FMA or the exact FJ.
+Its frame matrix maps original OBJ coordinates expressed in metres to
+MuJoCo world metres. Given an original point in millimetres, apply
+`0.001` once before the frame matrix. Blender imports the world pose
+in Z-up metres. glTF converts the result to Y-up metres. The service
+validates the compiled anchor and the rigid pose against each of the
+recorded state fingerprints and the GLB tracks. Query `whole.artifact`
+for `organ-coverage.json` and `region-screen.json` for the complete
+membership and geometric evidence. Use the same `moving/blender.py`
+build and verify operations for the regional derivative.
+
+The scientific status stays `EXPERIMENTAL_UNVERIFIED / NOT_VALIDATED`.
+The thoracic envelope and surface centroids are engineering proxies.
+The rigid pose represents placement with the chest frame. It carries no
+physiological or patient-specific interpretation.
+
+### Batch assembly of original organ surfaces
+
+`hmm.anatomy.binding/3` adds `anatomy-batch.json` to a new immutable
+MotionScene directory. The existing cranial v1 and thoracic v2 receipts
+travel unchanged. Each batch group names a source registration and a
+track keyed by the compiled MuJoCo body. Each new FJ has an exact
+FMA/BP/FJ identity, source SHA-256 and a GLB node with its original local
+geometry. One animation track drives the child nodes of each body. The
+original FJ2439 continues to use its unchanged v2 node and is included
+in the batch Heart selection.
+
+Use the existing saved `pushup_flat_palm` replay and local BodyParts3D
+installation. Set `ATLAS` to the installation root, `UPSTREAM` to the
+pinned cache's `upstream` directory and `RUNS` to the original run store.
+Set `V1` to the parent of the v2 MotionScene in `V2`, and `WORK` to an
+empty working directory. The paths in this example all point to local
+files. The preparation step restores recorded states.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/anatomy_lab:$PWD/scripts/anatomy_lab/moving"
+lab=scripts/anatomy_lab
+plan="$lab/moving/regional_plan.json"
+atlas_sha=$(sha256sum "$ATLAS/catalog.json" | cut -d ' ' -f1)
+v1_sha=$(sha256sum "$V1/motion.json" | cut -d ' ' -f1)
+v2_sha=$(sha256sum "$V2/motion.json" | cut -d ' ' -f1)
+python "$lab/regional_census.py" "$ATLAS" "$UPSTREAM" "$atlas_sha" "$WORK/census.json"
+python "$lab/moving/visceral_motion.py" prepare --atlas "$ATLAS" --catalog-sha "$atlas_sha" \
+  --motion "$V1/motion.json" --motion-sha "$v1_sha" --run-root "$RUNS" --output "$WORK/cage"
+blender -b --python-exit-code 1 -P "$lab/moving/regional_screen.py" -- \
+  "$ATLAS" "$WORK/cage" "$WORK/census.json" "$plan" "$V2/motion.json" "$WORK/qa"
+screen_sha=$(sha256sum "$WORK/qa/TRANSFORM_QA.json" | cut -d ' ' -f1)
+python "$lab/moving/regional_assembly.py" --atlas "$ATLAS" --catalog-sha "$atlas_sha" \
+  --motion "$V2/motion.json" --motion-sha "$v2_sha" --run-root "$RUNS" --output "$WORK/clip" \
+  --census "$WORK/census.json" --candidates "$WORK/cage/candidates.json" \
+  --plan "$plan" --qa "$WORK/qa" --screen-sha "$screen_sha"
+mkdir "$WORK/clip/render"
+blender -b --python-exit-code 1 -P "$lab/moving/blender.py" -- "$WORK/clip" build
+blender -b "$WORK/clip/render/scene.blend" --python-exit-code 1 \
+  -P "$lab/moving/blender.py" -- "$WORK/clip" verify
+```
+
+In an existing installation, stage the current viewer and optional muscle
+integration with `scripts/muscle_intelligence/stage.py` and the installed
+static assets. Point the HTTP browser and stdio MCP applications at the
+new MotionScene and its SHA-256. To use the existing muscle crosswalk,
+pin its reattachment to the new MotionScene. The attachment helper in
+`tests/anatomy_lab_e2e/regional.py` verifies the original GLB prefix and
+retains all muscle rows. To roll back, select the previous path and
+SHA-256 along with its matching optional crosswalk and readiness files.
+
+The Explorer offers the Heart and the left and right lung composite
+selections. **Inspect catalog parts** loads the selected composite's
+motion coverage and identifies its source claims, including disputes.
+`whole.binding` on a composite returns `accepted_fj`, its `organs` and
+`parts`, the coverage counts and the exact saved state fingerprint and
+transform. The transform maps the original OBJ after a single
+millimetre-to-metre conversion to world metres. Use `whole.artifact`
+for `regional-census.json`, `regional-transform-qa.json`,
+`regional-boundary-qa.json` and `regional-overlap.json`. Blender groups independently selectable
+objects by region and composite.
+
+All three organ selections are `PARTIAL`. The Heart subset comprises the
+right atrial wall and two tricuspid leaflets. The two lung selections
+contain upper-lobe bronchial surfaces with a shared posterior thoracic
+track. The lung parenchyma, diaphragm interfaces, moving skin and
+independent anatomical landmarks are unavailable for this replay.
+Surface overlap is a geometric measurement. The motion remains
+`RIGID_FOLLOW_ILLUSTRATIVE / EXPERIMENTAL_UNVERIFIED / NOT_VALIDATED`.
+
+### Original-surface motion preview
+
+The optional `hmm.anatomy.binding/4` attachment adds screened original bone
+surfaces to the same MotionScene. The scene schema stays
+`hmm.anatomy.motion/1`. The reader accepts earlier binding attachments and
+saved views. Body tracks follow the compiled model at the exact saved
+states. The original surfaces carry stable FJ identities and individual
+rest transforms. Vertebrae assigned to the same native body co-move.
+
+Install the candidate MotionScene with `HMM_LAB_WHOLE` and
+`HMM_LAB_WHOLE_SHA`. Enable the per-FJ census with
+`HMM_LAB_COVERAGE` and `HMM_LAB_COVERAGE_SHA`. Build that ledger from
+the installed atlas, pinned upstream metadata, fresh static census and
+candidate clip with `scripts/anatomy_lab/build_coverage.py`. Provide the
+clip's `anchor-decisions.json` as `--candidate-evidence` to retain the
+rejected fits. The optional Muscle Intelligence attachment needs the
+crosswalk pinned to this MotionScene.
+
+In the browser use **Atlas display** to switch between saved motion,
+the complete upright static atlas or both. The full-view static reference
+has a display-only offset. Select layers and search by anatomy identifier,
+region, side or source label. An inspected FJ shows its binding mode or
+static reason. Save a view to retain the exact source inventory, frame and
+display settings. The saved-state clock and the scientific acceptance
+statuses come from the original simulation.
+
+
+The `hmm.anatomy.binding/5` attachment provides original BodyParts3D muscle
+surfaces with screened visual weight transfer. Select **BodyParts3D muscles**
+to inspect that layer. The motion display lists coverage by tissue type.
+Selecting a reference-only search result opens the static view. Choose
+**Motion and static reference** explicitly for a side-by-side comparison.
+
+A prepared preview receipt starts the same viewer and MCP endpoint from the
+repository root. Its paths resolve relative to the receipt. The `site` points
+to the staged `lab/site` created by the Muscle Intelligence staging command.
+
+```sh
+python scripts/anatomy_lab/launch_preview.py browser preview.json
+python scripts/anatomy_lab/launch_preview.py mcp preview.json
+```
+
+Use format `hmm.anatomy.preview/1` with path objects for `catalog`, `motion`,
+`coverage`, `results` and `site`. Provide `sha256` alongside the path for
+`motion`, `coverage` and the optional `crosswalk`. Provide the optional
+`render_sha256` for verified editable exports. The prepared cache includes
+Three.js and the source display packs for offline loopback playback.
+
+| Request | Fields |
+|---|---|
+| `whole.coverage` | `run_id`, optional `query` (FJ, BP, FMA or label), `layer`, `side`, `region`, `motion_mode`, `offset` and `limit` from 1 to 50. Follow `next_offset` for more rows. |
+| `anatomy.identify` | Exact `mesh` and `representation`. The optional `source_coverage` field includes the original row receipts. |
+| `whole.frame`, `whole.binding` | `run_id`, exact `state_index` and, for a binding, `anatomy_id`. Original FJs report available reference and moving positions with frames and units. Tissue mechanics return `UNAVAILABLE`. |
+| `whole.set_view` | The usual saved view. Optional `atlas_context` contains the inventory digest, mode, visible layers, selected FJ and skin opacity. |
+| `whole.artifact` | `run_id` and a pinned artifact such as `motion.glb`, `anatomy-skinning.json` or `full-atlas.blend`. The editable full scene requires its render receipt. |
+
+After configuring the catalog, site, saved-run root and coverage ledger,
+prepare the full Blender recipe with `python -m full_export RECIPE.json`.
+Use the existing Blender exporter to build an editable scene with all
+static FJs, both reference and motion cameras, saved motion, per-object
+metadata and the source acceptance receipt.
+
+```sh
+blender -b --disable-autoexec --python-exit-code 1 \
+  -P scripts/anatomy_lab/moving/blender.py -- \
+  "${HMM_LAB_WHOLE%/*}" full-build RECIPE.json "$HMM_LAB_SITE/full/site/packs"
+```
+
+Set `HMM_LAB_WHOLE_RENDER_SHA` to the verified render receipt digest
+to offer that scene over the local artifact endpoint. Rigid motion is an
+illustration. The transfer has no independent human validation.

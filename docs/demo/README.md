@@ -1,6 +1,12 @@
-# Experimental flat-palm Research Preview
+# Demo galleries
 
-The current browser and Blender replay use `pushup_flat_palm` 1.0.0,
+Start with the [assisted palm replay](assisted/README.md). The
+[experimental flat-palm gallery](v0.9.1/README.md) records a different
+saved run with failed full-push-up acceptance.
+
+## Earlier contact gallery
+
+Both releases use `pushup_flat_palm` 1.0.0,
 run `23945f13-419c-4ce4-b12d-c08458cd9ad2`. It has 111 saved states at
 25 Hz and shows external joint assistance with articulated digits.
 `distributed_palms_and_digits=PASS` applies to the named proxy regions.

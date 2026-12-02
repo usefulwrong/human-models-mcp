@@ -17,7 +17,7 @@ foreach ($name in @('python.exe','node.exe','blender.exe','git.exe','docker.exe'
 $work = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Research Projects'
 New-Item -ItemType Directory -Force $work | Out-Null
 $zip = Join-Path $qa 'windows-x64.zip'
-Invoke-WebRequest -UseBasicParsing "$base/human-models-mcp-0.9.1rc1-windows-x64.zip" -OutFile $zip
+Invoke-WebRequest -UseBasicParsing "$base/human-models-mcp-0.9.1-windows-x64.zip" -OutFile $zip
 $sum = Join-Path $qa 'SHA256SUMS'
 Invoke-WebRequest -UseBasicParsing "$base/SHA256SUMS" -OutFile $sum
 $expected = ((Get-Content -LiteralPath $sum -Encoding UTF8 -First 1) -split '\s+')[0]
@@ -25,7 +25,7 @@ if ((Get-FileHash -LiteralPath $zip).Hash -ne $expected) { throw 'Public ZIP che
 $deployment = Join-Path $work ('Human Models MCP ' + (Get-Date -Format 'HHmmss'))
 if (Test-Path $deployment) { throw 'Test deployment already exists' }
 Expand-Archive -LiteralPath $zip -DestinationPath $deployment
-$project = Join-Path $deployment 'human-models-mcp-0.9.1rc1-windows-x64'
+$project = Join-Path $deployment 'human-models-mcp-0.9.1-windows-x64'
 Set-Content -LiteralPath (Join-Path $qa 'project.txt') -Value $project -Encoding UTF8
 $start = New-Object Diagnostics.ProcessStartInfo
 $start.FileName = $env:ComSpec

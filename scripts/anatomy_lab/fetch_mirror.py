@@ -36,7 +36,8 @@ def pinned_inventory(upstream):
                 arc.read(item),
             ).groups()
             pins.append({"fj_id": fj, "filename": f"{fj}.obj", "upstream_path": item.filename.split("/", 1)[1],
-                         "source_primary_fma": primary_fma, "size": int(size), "oid": oid.decode()})
+                         "source_primary_fma": primary_fma, "source_representation_bp": bp,
+                         "size": int(size), "oid": oid.decode()})
     manifest = (upstream / "mirror-FMA2Obj.txt").read_text(encoding="utf-8")
     assert {p["fj_id"] for p in pins} == set(re.findall(r"FJ\d+M?", manifest))
     assert len(pins) == len({p["fj_id"] for p in pins}) == 3210

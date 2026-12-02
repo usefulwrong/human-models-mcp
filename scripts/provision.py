@@ -32,9 +32,10 @@ def provision(destination, *, cache=None, offline=False):
             raise ValueError("linked model asset or directory")
         cached = cache / rel if cache is not None else path
         exists = valid(path, item)
-        if exists and (cached == path or valid(cached, item)):
+        cached_valid = exists if cached == path else valid(cached, item)
+        if exists and cached_valid:
             return 0
-        if cached != path and valid(cached, item):
+        if cached_valid:
             data = cached.read_bytes()
         elif exists:
             data = path.read_bytes()
@@ -52,7 +53,7 @@ def provision(destination, *, cache=None, offline=False):
                     time.sleep(retry + 1)
         if len(data) != item["size"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
             raise ValueError(f"hash/size mismatch: {rel}")
-        for target in {cached, path}:
+        for target in {target for target, present in ((cached, cached_valid), (path, exists)) if not present}:
             if any(p.is_symlink() or p.is_junction() for p in (target, *target.parents)):
                 raise ValueError(f"linked file or directory: {target}")
             target.parent.mkdir(parents=True, exist_ok=True)

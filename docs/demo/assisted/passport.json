@@ -1,0 +1,99 @@
+{
+  "release_version": "0.9.1",
+  "run_id": "bbcc81cc-72dd-411e-b23a-ad326ea0274a",
+  "scenario_id": "pushup_palms",
+  "trajectory_sha256": "49e311faa3e64e2829de718db7a86234341507db90dab2eb3df1ed19cdfdd317",
+  "source_manifest_sha256": "b68964f17fd504d5a21f7cffd9e1837e99a413787873358142487c7cb8183af4",
+  "engine": {
+    "name": "mujoco",
+    "version": "3.17.0"
+  },
+  "acceptance": {
+    "bottom_depth": "PASS",
+    "elbow_extension": "PASS",
+    "external_control": "USED",
+    "finger_dynamics": "RIGID_SOURCE_POSTURE",
+    "forward_fingers": "PASS",
+    "four_supports": "PASS",
+    "full_cycle_kinematics": "PASS",
+    "full_pushup": "PASS",
+    "hand_support_geometry": "PASS",
+    "human_experimental_validation": "NOT_VALIDATED",
+    "muscle_driven": "NOT_ACHIEVED",
+    "numerical_bounds": "PASS",
+    "reference_hand_placement": "PASS",
+    "stationary_supports": "PASS",
+    "volumetric_anatomy_registration": "UNAVAILABLE",
+    "wrist_extension_envelope": "PASS",
+    "wrist_ligaments": "NOT_MODELED",
+    "wrist_range_derivation": "LITERATURE_INFORMED_NOT_CALIBRATED"
+  },
+  "assets": {
+    "bp3d": {
+      "catalog_sha256": "953a632513863a62fb65c8468ec16cee6cb195f4899516fbb254d10a6b5fe32c",
+      "license": "CC-BY-SA-2.1-JP",
+      "license_sha256": "f4fe9670e99172cd529403fbfb83d6172b2b677daa2ff54bab908888217ab611",
+      "membership": "4.3/4.3i operator-local",
+      "receipt_sha256": "727089d6f017e82f32130b833fb9f546c00569507f350ba6ccaa54994e9a6261",
+      "version": "4.3"
+    },
+    "myosim": {
+      "license": "Apache-2.0",
+      "tree_sha256": "8e504f094e91e8b453982f41c25d6c1013055ddd9a84078e34bd7ca974926175"
+    },
+    "myosuite": {
+      "license": "CC-BY-4.0",
+      "revision": "afa8427188c8bd054925200c70db6757908dee45",
+      "sha256": "1d74b59bf052f568b558eb05a4508b06e9482f342e1fe01fae543471c53ca9a4"
+    },
+    "z_anatomy": {
+      "author": "Gauthier Kervyn; BodyParts3D by Kousaku Okubo and DBCLS",
+      "files": {
+        "rectus.npz": {
+          "bytes": 375769,
+          "sha256": "01fc5dab901433422c766d8fbbb5beef16824f055a4eca6d1db27f33b13e61c4"
+        }
+      },
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "name": "Z-Anatomy, adapted from BodyParts3D \u00a9 DBCLS",
+      "objects": [
+        "Rectus abdominis muscle.r",
+        "Rectus abdominis muscle.l"
+      ],
+      "revision": "0a849e8acf7080f8da3251a926fbc160d2bc3f7a",
+      "source_blend_sha256": "9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd",
+      "source_coordinates": "baked Z-Anatomy world transforms, metres, right-handed; +X left, +Z superior",
+      "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/0a849e8acf7080f8da3251a926fbc160d2bc3f7a"
+    }
+  },
+  "motion_sha256": "17d1eebb40a0adeec4190abed087ee076cadca03da6cfcf2d789a16c5a7ab376",
+  "coverage_sha256": "e08ee8252108dd99a7e6b040edeae3ac88bd57ba37577460aacc6340653d358b",
+  "source_geometry_sha256": "c372d8a23f57457ed7cde014078136d185b46da6341c850fcbb21535e7d32e9a",
+  "original_fj": 3210,
+  "moving_original_fj": 43,
+  "scientific_hz": 25,
+  "saved_states": 111,
+  "scientific_duration_s": 4.4,
+  "presentation_duration_s": 7,
+  "model_sha256": "a32fc82227aebf5156d9efd067d3799513044a24ca12dd117d8b9b4be436d689",
+  "reference_state": {
+    "frame_time": 2.199999999999902,
+    "native_transform_sha256": "7aa18f4c0e4386a5e89a38be3dfa47e7c1e21398e97790436e640b06adf66a1a",
+    "phase": "bottom",
+    "state_index": 55,
+    "state_sha256": "b185b447e523b12952b7956fa1fefba33d9a50b2e78fa722e7bc4728a9934ad9"
+  },
+  "derived_display_layers_hidden": [
+    "MUSCLES",
+    "OVERLAYS"
+  ],
+  "presentation_provenance": {
+    "capture_series": "0.9.1rc4",
+    "media_bytes_reused": true,
+    "visible_geometry_sources": [
+      "BodyParts3D 4.3 mirror",
+      "MS-Human-700"
+    ]
+  }
+}

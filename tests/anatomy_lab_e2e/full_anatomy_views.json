@@ -1,0 +1,30 @@
+{
+  "states": [0, 27, 55, 83, 110],
+  "static": {
+    "full-anatomy": {"layers": ["bone", "cartilage", "ligament", "fascia", "muscle", "organ", "artery", "vein", "nervous", "skin"], "position": [0.43, 1.02, 2.95], "target": [0, 0.865, 0], "fov": 37},
+    "skeleton": {"layers": ["bone", "cartilage", "ligament"], "position": [0.43, 1.02, 2.95], "target": [0, 0.865, 0], "fov": 37},
+    "muscles": {"layers": ["muscle", "fascia"], "position": [0.43, 1.02, 2.95], "target": [0, 0.865, 0], "fov": 37},
+    "organs": {"layers": ["organ"], "position": [0.29, 1.21, 2.02], "target": [0, 1.05, 0], "fov": 37},
+    "arteries-veins": {"layers": ["artery", "vein"], "position": [0.43, 1.02, 2.95], "target": [0, 0.865, 0], "fov": 37},
+    "nervous-system": {"layers": ["nervous"], "position": [0.43, 1.02, 2.95], "target": [0, 0.865, 0], "fov": 37},
+    "head-neck": {"layers": ["bone", "cartilage", "ligament", "organ", "nervous"], "position": [-0.32, 1.57, 0.49], "target": [0, 1.535, 0], "fov": 35},
+    "thorax": {"layers": ["organ", "artery", "vein"], "position": [-0.21, 1.28, 0.63], "target": [0, 1.23, 0], "fov": 37},
+    "abdomen-pelvis": {"layers": ["organ", "artery", "vein"], "position": [0.18, 0.982, 0.63], "target": [0, 0.952, 0], "fov": 37},
+    "leg-foot": {"layers": ["bone", "muscle", "artery", "vein"], "position": [0.20, 0.31, 0.95], "target": [0.09, 0.23, 0], "fov": 37},
+    "hand": {"layers": ["bone", "muscle", "artery", "vein"], "position": [-0.39, 0.765, 0.41], "target": [-0.265, 0.735, 0], "fov": 35}
+  },
+  "motion": {
+    "full-anatomy": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "MUSCLES", "BP3D_MUSCLES", "ORGANS", "OVERLAYS"], "position": [1.72, 1.02, 2.49], "target": [0.81, 0.30, 0], "fov": 36},
+    "skeleton": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "OVERLAYS"], "position": [1.72, 1.02, 2.49], "target": [0.81, 0.30, 0], "fov": 36, "base_anatomy_opacity": 0.45},
+    "muscles": {"layers": ["BODY", "MUSCLES", "BP3D_MUSCLES"], "position": [1.72, 1.02, 2.49], "target": [0.81, 0.30, 0], "fov": 36},
+    "organs": {"layers": ["BODY", "ORGANS"], "position": [1.95, 0.79, 1.26], "target": [1.29, 0.32, 0], "fov": 34},
+    "head-neck": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "ORGANS"], "position": [1.94, 0.56, 0.65], "target": [1.59, 0.344, 0], "fov": 35, "base_anatomy_opacity": 0.45,
+      "target_by_state": {"0": [1.48, 0.66, 0], "27": [1.53, 0.58, 0], "55": [1.63, 0.31, 0], "83": [1.53, 0.58, 0], "110": [1.48, 0.66, 0]}},
+    "thorax": {"layers": ["BODY", "ORGANS"], "position": [1.50, 0.49, 0.46], "target": [1.32, 0.30, 0], "fov": 37,
+      "target_by_state": {"0": [1.24, 0.54, 0], "27": [1.275, 0.49, 0], "55": [1.35, 0.28, 0], "83": [1.28, 0.485, 0], "110": [1.245, 0.535, 0]}},
+    "abdomen-pelvis": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "MUSCLES", "BP3D_MUSCLES"], "position": [1.30, 0.725, 0.99], "target": [0.94, 0.29, 0], "fov": 37},
+    "leg-foot": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "MUSCLES", "BP3D_MUSCLES", "OVERLAYS"], "position": [0.35, 0.53, 0.89], "target": [0.23, 0.18, 0], "fov": 37},
+    "pectoralis": {"layers": ["BODY", "MUSCLES", "BP3D_MUSCLES"], "position": [1.82, 0.77, 0.53], "target": [1.29, 0.34, 0.02], "fov": 34},
+    "hand": {"layers": ["BODY", "SKELETON", "BP3D_BONES", "OVERLAYS"], "position": [1.50, 0.23, 0.61], "target": [1.32, 0.084, 0.126], "fov": 34}
+  }
+}

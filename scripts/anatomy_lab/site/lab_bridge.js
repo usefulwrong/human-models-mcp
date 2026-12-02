@@ -55,6 +55,8 @@ export async function applyCoreScene(scene, viewer) {
   } else if (state.composite) {
     const resolution = await resolveComposite(state.selection[0], state.composite.representation);
     await viewer.setComposite(state, resolution);
+  } else if (state.static_view) {
+    await viewer.setStatic(state, exported.static_selection);
   } else {
     const { camera, selection, visible_layers } = state;
     const native = viewer.getScene();

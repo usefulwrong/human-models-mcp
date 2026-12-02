@@ -1,0 +1,16 @@
+{
+  "files": {
+    "assisted-hero.jpg": {
+      "bytes": 139763,
+      "sha256": "a59fb6bda3ea02a8142b0f2b1e80db333341d12f1ae6c11983dd8c310a9fb57a"
+    },
+    "assisted-loop.webm": {
+      "bytes": 219137,
+      "sha256": "b6abcf0c09039b53f014362d05fdf6b67e50b9265a256a7379d4b4f16a17577e"
+    },
+    "passport.json": {
+      "bytes": 3863,
+      "sha256": "dbc98705659614e9dc7c8ecc7fccd29ecdecb4b44be0b65a830dd3f9e8f5a76e"
+    }
+  }
+}

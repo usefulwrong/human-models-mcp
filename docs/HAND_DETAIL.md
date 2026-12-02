@@ -42,7 +42,7 @@ The new variants integrate real muscle excitation, activation and forces with
 **bounded external residual joint assistance**. Their `muscle_driven` status is
 `NOT_ACHIEVED`, even when the full-cycle/contact/numerical gates pass.
 
-The [current demo](demo/README.md) uses the articulated frictional route.
+The [flat-palm experiment](demo/v0.9.1/README.md) uses the articulated frictional route.
 The commands below create new individual exports under ignored `outputs/`.
 Historical comparison viewers and the original 26-path demo are retained in the
 private research archive; they are not pre-existing public downloads.

@@ -45,7 +45,78 @@ def contact_receipt(motion, record):
     return sample
 
 
+def binding_receipt(folder, motion, name, limit, schema):
+    metadata = motion["artifacts"].get(name)
+    if metadata is None:
+        return None
+    path = folder / name
+    if path.is_symlink() or not 0 < metadata["bytes"] <= limit:
+        raise ValueError("invalid organ binding path or size")
+    with path.open("rb") as stream:
+        data = stream.read(metadata["bytes"] + 1)
+    if len(data) != metadata["bytes"] or hashlib.sha256(data).hexdigest() != metadata["sha256"]:
+        raise ValueError("organ binding bytes differ from MotionScene")
+    binding = json.loads(data)
+    if (binding["format"] != schema or binding["run_id"] != motion["run_id"]
+            or binding["trajectory_sha256"] != motion["trajectory_sha256"]
+            or binding["catalog_sha256"] != motion["catalog_sha256"]
+            or binding["model_sha256"] != motion["model"]["asset_sha256"]):
+        raise ValueError("organ binding identity differs from MotionScene")
+    return binding
+
+
+def organ_receipts(folder, motion):
+    legacy = binding_receipt(folder, motion, "bindings.json", 512 << 10, "hmm.anatomy.binding/1")
+    regional = binding_receipt(folder, motion, "anatomy-regions.json", 2 << 20, "hmm.anatomy.binding/2")
+    bindings = [("bindings.json", legacy)] if legacy else []
+    if regional:
+        if (regional["source_motion_sha256"] != motion["parent_motion_sha256"]
+                or regional["geometry_screen_sha256"] != motion["artifacts"]["region-screen.json"]["sha256"]
+                or regional["coverage_sha256"] != motion["artifacts"]["organ-coverage.json"]["sha256"]):
+            raise ValueError("regional registration or screen differs from MotionScene")
+        bindings.extend(("anatomy-regions.json", region) for region in regional["regions"])
+    batch = binding_receipt(folder, motion, "anatomy-batch.json", 4 << 20, "hmm.anatomy.binding/3")
+    if batch:
+        if (batch["source_motion_sha256"] != motion["regional_batch_parent_sha256"]
+                or batch["state_sha256"] != [f["state_sha256"] for f in motion["frames"]]):
+            raise ValueError("batch source scene or exact saved states differ")
+        for group in batch["groups"]:
+            track = batch["tracks"][group["track_id"]]
+            local = np.asarray(group["rest_registration"]["source_mm_to_anchor_m"]) @ np.diag([1000.] * 3 + [1.])
+            frames = [{"state_index": i, "state_sha256": sha, "source_m_to_world_m": x.tolist()}
+                      for i, (sha, x) in enumerate(zip(batch["state_sha256"],
+                                                      np.asarray(track["body_to_world_m"]) @ local, strict=True))]
+            bindings.append(("anatomy-batch.json", {**group, "anchor_body": group["track_id"], "frames": frames}))
+    seen = set()
+    for _, binding in bindings:
+        if ([(f["state_index"], f["state_sha256"]) for f in binding["frames"]]
+                != [(f["state_index"], f["state_sha256"]) for f in motion["frames"]]):
+            raise ValueError("organ binding saved state fingerprint differs")
+        for organ in binding["organs"]:
+            if organ["fj_id"] in seen:
+                raise ValueError("duplicate organ binding")
+            seen.add(organ["fj_id"])
+    return bindings
+
+
+def source_anchor_receipt(folder, motion):
+    receipt = binding_receipt(folder, motion, "anatomy-anchors.json", 8 << 20, "hmm.anatomy.binding/4")
+    if receipt and receipt["state_sha256"] != [f["state_sha256"] for f in motion["frames"]]:
+        raise ValueError("anatomy shared tracks differ from exact saved states")
+    return receipt
+
+
+def source_skinning_receipt(folder, motion):
+    receipt = binding_receipt(folder, motion, "anatomy-skinning.json", 8 << 20, "hmm.anatomy.binding/5")
+    if receipt and receipt["state_sha256"] != [f["state_sha256"] for f in motion["frames"]]:
+        raise ValueError("original muscle states differ from saved motion")
+    return receipt
+
+
 def build(folder, motion, basis, *, save=True, contact=None):
+    bindings = organ_receipts(folder, motion)
+    anchors = source_anchor_receipt(folder, motion)
+    skinned = source_skinning_receipt(folder, motion)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 25
@@ -55,13 +126,21 @@ def build(folder, motion, basis, *, save=True, contact=None):
     collections = {name: bpy.data.collections.new(name) for name in motion["layers"]}
     for collection in collections.values():
         scene.collection.children.link(collection)
+    comparison, donors = None, set()
+    if skinned:
+        doc, _ = unpack((folder / "motion.glb").read_bytes())
+        donors = {doc["nodes"][row["donor_node"]]["name"] for row in skinned["objects"].values()}
+        comparison = bpy.data.collections.new("MyoSuite replacements · comparison")
+        scene.collection.children.link(comparison)
+        comparison.hide_render = True
+        bpy.context.view_layer.layer_collection.children[comparison.name].hide_viewport = True
     for obj in list(scene.objects):
         # Blender's glTF importer creates a bone-shape helper in a hidden collection.
         if any(c.name == "glTF_not_exported" for c in obj.users_collection):
             obj.hide_render = True
             continue
         layer = obj.get("layer") or (obj.parent.get("layer") if obj.parent else None)
-        target = collections[layer or "MUSCLES"]
+        target = comparison if obj.name in donors else collections[layer or "MUSCLES"]
         for parent in list(obj.users_collection):
             parent.objects.unlink(obj)
         target.objects.link(obj)
@@ -69,7 +148,7 @@ def build(folder, motion, basis, *, save=True, contact=None):
         collections[name]["mode"] = layer["mode"]
         collections[name]["available"] = layer["available"]
         collections[name]["description"] = layer["description"]
-        shown = name in motion["default_layers"]
+        shown = name in motion["default_layers"] or (name == "ORGANS" and bool(bindings))
         collections[name].hide_render = not shown
         bpy.context.view_layer.layer_collection.children[name].hide_viewport = not shown
     scene.world = bpy.data.worlds.new("Studio world")
@@ -81,7 +160,7 @@ def build(folder, motion, basis, *, save=True, contact=None):
     for name, pos, power, size in [
         ("Soft key", (.67, -1.45, 2.45), 150, 2.1),
         ("Warm rim", (.89, .95, 1.43), 110, 1.37),
-        ("Head fill", (2.4, -.2, 1.15), 40, 1.2),
+        ("Fill", (2.4, -.2, 1.15), 40, 1.2),
     ]:
         lamp = bpy.data.lights.new(name, "AREA")
         lamp.energy, lamp.size = power, size
@@ -115,6 +194,82 @@ def build(folder, motion, basis, *, save=True, contact=None):
                            indent=2))
     scene["motion_sha256"] = digest(folder / "motion.json")
     scene["trajectory_sha256"] = motion["trajectory_sha256"]
+    keys = {"bindings.json": "organ_binding_sha256", "anatomy-regions.json": "regional_binding_sha256",
+            "anatomy-batch.json": "batch_binding_sha256"}
+    region_collections = {}
+    for name, binding in bindings:
+        status_key = keys[name]
+        text = binding if name != "anatomy-batch.json" else {k: v for k, v in binding.items() if k != "frames"}
+        tag = binding.get("composite_fma", binding["anchor_body"])
+        title = (f"Illustrative anatomy · {tag} · NOT_VALIDATED" if name == "anatomy-batch.json" else
+                 f"Illustrative organ · {binding['anchor_body']} · NOT_VALIDATED")
+        bpy.data.texts.new(title).write(json.dumps(text, indent=2))
+        scene[status_key] = motion["artifacts"][name]["sha256"]
+        for row in binding["organs"]:
+            obj = scene.objects[row["fj_id"]]
+            if (obj["source_sha256"] != row["source_sha256"] or obj["fma_id"] != row["fma_id"]
+                    or "bp_id" in row and obj.get("bp_id") != row["bp_id"]):
+                raise ValueError("rendered organ source differs from binding")
+            obj["binding_sha256"] = scene[status_key]
+            obj["anchor_body"] = binding["anchor_body"]
+            obj["source_mm_to_anchor_m_row_major"] = np.asarray(
+                binding["rest_registration"]["source_mm_to_anchor_m"]).ravel().tolist()
+        if name == "anatomy-batch.json":
+            region = binding["region"]
+            if region not in region_collections:
+                region_collections[region] = parent = bpy.data.collections.new("Anatomy · " + region)
+                collections["ORGANS"].children.link(parent)
+            organ_group = bpy.data.collections.new(f"{tag} · {binding['composite_label']}")
+            region_collections[region].children.link(organ_group)
+            organ_group["coverage"] = "PARTIAL"
+            organ_group["human_validation"] = "NOT_VALIDATED"
+            for fj in [*binding["inherited_fj"], *(row["fj_id"] for row in binding["organs"])]:
+                obj = scene.objects[fj]
+                organ_group.objects.link(obj)
+                collections["ORGANS"].objects.unlink(obj)
+    if region_collections:
+        batch_path = folder / "anatomy-batch.json"
+        bpy.data.texts.new("Shared body tracks · binding/3").write(batch_path.read_text(encoding="utf-8"))
+        notes.write("\nOriginal BodyParts3D 4.3 OBJ geometry © DBCLS, adapted as rigid glTF/Blender objects. "
+                    "CC BY-SA 2.1 Japan · https://creativecommons.org/licenses/by-sa/2.1/jp/\n")
+    if anchors:
+        layer = collections["BP3D_BONES"]
+        regions = {}
+        scene["anchor_binding_sha256"] = motion["artifacts"]["anatomy-anchors.json"]["sha256"]
+        for fj, row in anchors["objects"].items():
+            obj = scene.objects[fj]
+            if (obj.get("source_sha256") != row["source_sha256"] or obj.get("fj_id") != fj
+                    or obj.parent is None or obj.parent.get("anatomy_track_id") != row["anchor_body"]):
+                raise ValueError(f"Rendered bone source or track differs: {fj}")
+            name = row["region"]
+            if name not in regions:
+                regions[name] = bpy.data.collections.new(f"BodyParts3D bones · {name}")
+                layer.children.link(regions[name])
+            regions[name].objects.link(obj)
+            layer.objects.unlink(obj)
+            obj["motion_mode"] = row["display_status"]
+            obj["source_mm_to_anchor_m_row_major"] = np.asarray(row["source_mm_to_anchor_m"]).ravel().tolist()
+        bpy.data.texts.new("Shared body tracks · binding/4").write(json.dumps(anchors, indent=2))
+        notes.write("\nBodyParts3D 4.3 bone registration · illustrative · NOT_VALIDATED.\n")
+    if skinned:
+        scene["skinning_binding_sha256"] = motion["artifacts"]["anatomy-skinning.json"]["sha256"]
+        bpy.data.texts.new("Original source muscles · visual approximation · binding/5").write(json.dumps(skinned))
+        for fj, row in skinned["objects"].items():
+            obj = scene.objects[fj]
+            if obj.get("source_sha256") != row["source_sha256"] or obj.get("layer") != "BP3D_MUSCLES":
+                raise ValueError(f"Rendered source muscle differs from its binding: {fj}")
+            obj["binding_sha256"] = scene["skinning_binding_sha256"]
+            obj["weights_sha256"] = row["weights_sha256"]
+            obj["anchor_names"] = " · ".join(sorted({anchor["body"] for anchor in row["anchors"]}))
+    for obj in scene.objects:
+        if obj.get("fj_id") and obj.get("source_sha256"):
+            obj["motion_mode"] = obj.get("motion_mode", obj.get("display_status", "RIGID_FOLLOW_ILLUSTRATIVE"))
+            obj["display_role"] = "ANIMATED_ILLUSTRATION"
+        elif obj.get("fj_id"):
+            obj["motion_mode"] = "EXISTING_LEGACY_SKINNING"
+            obj["display_role"] = "DERIVED_MYO_SUITE_GEOMETRY"
+    for key, status in motion["acceptance"].items():
+        scene[key] = status
     if contact is not None:
         sample = contact_receipt(motion, contact)
         bpy.data.texts.new("Saved contact scientific quantities").write(json.dumps(contact, indent=2))
@@ -125,6 +280,60 @@ def build(folder, motion, basis, *, save=True, contact=None):
         bpy.ops.wm.save_as_mainfile(filepath=str(folder / "render/scene.blend"), compress=True)
 
 
+def verify_organs(folder, motion, basis, bindings):
+    scene = bpy.context.scene
+    if (scene["motion_sha256"] != digest(folder / "motion.json")
+            or scene.unit_settings.scale_length != 1):
+        raise ValueError("reopened scene provenance or unit scale differs")
+    doc, blob = unpack((folder / "motion.glb").read_bytes())
+    parts = {}
+    rows = [(name, binding, row) for name, binding in bindings for row in binding["organs"]]
+    for name, binding, row in rows:
+        obj = scene.objects[row["fj_id"]]
+        node = doc["nodes"][row["node"]]
+        animated = obj.parent if name == "anatomy-batch.json" else obj
+        if (obj.type != "MESH" or animated is None or animated.animation_data is None
+                or animated.animation_data.action is None
+                or obj["source_sha256"] != row["source_sha256"] or obj["fma_id"] != row["fma_id"]
+                or obj["human_validation"] != "NOT_VALIDATED" or obj not in list(bpy.data.collections["ORGANS"].all_objects)
+                or (name == "anatomy-batch.json" and (obj.animation_data is not None or obj.get("bp_id") != row["bp_id"]
+                                                     or animated.get("regional_track_id") != binding["anchor_body"]))
+                or node["extras"]["source_sha256"] != row["source_sha256"]
+                or obj["binding_sha256"] != motion["artifacts"][name]["sha256"]
+                or obj["anchor_body"] != binding["anchor_body"]):
+            raise ValueError("reopened organ mesh, animation, status or identity differs")
+        primitive, = doc["meshes"][node["mesh"]]["primitives"]
+        source = array(doc, blob, primitive["attributes"]["POSITION"])
+        used = np.unique(array(doc, blob, primitive["indices"]))
+        if len(obj.data.vertices) != len(used):
+            raise ValueError("reopened organ topology differs")
+        ix = np.linspace(0, len(used) - 1, 7, dtype=int)
+        parts[row["fj_id"]] = obj, ix, source[used[ix]], binding["frames"]
+    results = []
+    axes = np.eye(4)
+    axes[:3, :3] = basis
+    for frame in motion["frames"]:
+        index = frame["state_index"]
+        scene.frame_set(index)
+        matrices, points, residuals = {}, {}, []
+        for fj, (obj, ix, original, frames) in parts.items():
+            transform = np.asarray(frames[index]["source_m_to_world_m"])
+            world = np.asarray(obj.matrix_world)
+            placed = np.asarray([obj.data.vertices[j].co for j in ix]) @ world[:3, :3].T + world[:3, 3]
+            expected = original @ transform[:3, :3].T + transform[:3, 3]
+            residuals.append(float(np.max(np.linalg.norm(placed - expected, axis=1))))
+            matrices[fj] = (world @ axes.T).tolist()
+            points[fj] = placed.tolist()
+        results.append({"state_index": index, "state_sha256": frame["state_sha256"], "world_matrices": matrices,
+                        "world_points_m": points, "point_max_m": max(residuals)})
+    maximum = max(row["point_max_m"] for row in results)
+    if maximum > .0001:
+        raise ValueError("reopened organ keyframe parity exceeded 0.1 mm")
+    evidence = {"point_max_m": maximum, "frames": results}
+    (folder / "render/organ-reopen.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    print("Reopened organ control point maximum residual, metres:", maximum)
+
+
 def verify(folder, motion, basis):
     scene = bpy.context.scene
     assert scene["motion_sha256"] == digest(folder / "motion.json")
@@ -133,6 +342,10 @@ def verify(folder, motion, basis):
     if contact:
         contact = json.loads(contact.as_string())
         assert scene.frame_current == contact_receipt(motion, contact)
+    if bindings := organ_receipts(folder, motion):
+        verify_organs(folder, motion, basis, bindings)
+        if not (folder / "samples.json").is_file():
+            return
     samples = json.loads((folder / "samples.json").read_text(encoding="utf-8"))
     coverage = json.loads((folder / "coverage.json").read_text(encoding="utf-8"))
     assert all(bpy.data.collections.get(name) is not None for name in motion["layers"])
@@ -247,6 +460,12 @@ def main():
         verify(folder, motion, basis)
     elif operation == "render":
         render(folder, motion)
+    elif operation == "full-build":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from full_blender import build_full
+
+        plan_path, pack_dir = map(Path, extra)
+        build_full(folder, motion, basis, plan_path, pack_dir)
     else:
         raise ValueError("unknown operation")
 

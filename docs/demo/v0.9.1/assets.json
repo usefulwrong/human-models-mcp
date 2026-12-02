@@ -1,0 +1,1620 @@
+{
+  "acceptance": {
+    "bottom_depth": "PASS",
+    "distributed_palms_and_digits": "PASS",
+    "elbow_extension": "PASS",
+    "external_control": "USED",
+    "finger_dynamics": "SOURCE_DIGIT_JOINTS",
+    "forward_fingers": "PASS",
+    "four_supports": "FAIL",
+    "frictional_support": "NOT_ACHIEVED",
+    "full_cycle_kinematics": "PASS",
+    "full_pushup": "FAIL",
+    "hand_support_geometry": "PASS",
+    "human_experimental_validation": "NOT_VALIDATED",
+    "muscle_driven": "NOT_ACHIEVED",
+    "no_unintended_floor_contacts": "PASS",
+    "no_world_support_equalities": "PASS",
+    "numerical_bounds": "FAIL",
+    "reference_hand_placement": "PASS",
+    "skin_contact_pressure": "NOT_MODELED",
+    "stationary_supports": "FAIL",
+    "unilateral_friction_cones": "PASS",
+    "volumetric_anatomy_registration": "UNAVAILABLE",
+    "wrist_extension_envelope": "PASS",
+    "wrist_ligaments": "NOT_MODELED",
+    "wrist_range_derivation": "LITERATURE_INFORMED_NOT_CALIBRATED"
+  },
+  "asset_notice": "notices/BODYPARTS3D.md",
+  "atlas_catalog_sha256": "953a632513863a62fb65c8468ec16cee6cb195f4899516fbb254d10a6b5fe32c",
+  "atlas_provision_receipt_sha256": "aeeb426a3071f6505ca204996dd7d74bdd86abdb49251f6289dd8b0f549dc4da",
+  "counts": {
+    "full_body_skin_moves": 0,
+    "full_body_skin_static": 3,
+    "moving_by_layer": {
+      "bone": 13,
+      "muscle": 11,
+      "nervous": 10,
+      "organ": 6,
+      "vein": 3
+    },
+    "moving_original_fj": 43,
+    "static_fj": 3210,
+    "static_only_fj": 3167
+  },
+  "engine": {
+    "name": "mujoco",
+    "version": "3.17.0"
+  },
+  "excluded_display_surfaces": [
+    {
+      "max_depth_below_floor_m": 0.01611864663118617,
+      "mode": "excluded_floor_crossing",
+      "name": "Left extensor indicis [FJ1493M]",
+      "source_mesh_sha256": "555897575abeafc51de9eb2ba0b06067e55cc70ee28de30ddb367dd1292df72f",
+      "source_node": 165
+    },
+    {
+      "max_depth_below_floor_m": 0.016085756753170838,
+      "mode": "excluded_floor_crossing",
+      "name": "Right extensor indicis [FJ1493]",
+      "source_mesh_sha256": "1bc4c76d910b61b6b1336e56a74c226769f605ff1d3237f62489945019973eb9",
+      "source_node": 331
+    }
+  ],
+  "files": {
+    "flat-palm.webm": {
+      "bytes": 547893,
+      "captured_inputs": [
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113435,
+          "file": "state-000.png",
+          "sha256": "0031c1a912a7778859d6795097e50acf6629b9c87d4ed6eae89b8cd1a628fd40",
+          "state": 0,
+          "state_sha256": "3094e65eb4d006e2a319132262c8aa0fb513d12d8bf6186bf77cfc0f236be9ac",
+          "time_s": 0
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113200,
+          "file": "state-001.png",
+          "sha256": "7b387704bbe6ab09cffa2910638e4c4c29f3eec615fc945dafa209fb8c2360ea",
+          "state": 1,
+          "state_sha256": "2f6e959b0b6db60a1b8781d9f5c43c0dddbd3a48210c1896b21f4f58623bb7e4",
+          "time_s": 0.04000000000000003
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113372,
+          "file": "state-002.png",
+          "sha256": "195f44fea02b321e97d3ef66274ff38e863aafe059fea14724c075414570de1e",
+          "state": 2,
+          "state_sha256": "fbfee05b5dd7f5ed71b187d601c887a697fce17680cbeebd4cfa72831ec79f44",
+          "time_s": 0.08000000000000006
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113270,
+          "file": "state-003.png",
+          "sha256": "d24f7d09945e5e01a564bd50822cca656977270e0d1266bd598cb21f56cbb5f1",
+          "state": 3,
+          "state_sha256": "f826bf106cca5d36e7350087134a9d0505f04367f92df0a9375ea203c8f682c3",
+          "time_s": 0.12000000000000009
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113217,
+          "file": "state-004.png",
+          "sha256": "c76303fe25fa88bae59a21fddcfb784840074e553038a5d2bc63b2d10569eada",
+          "state": 4,
+          "state_sha256": "5018e2df4dc3c6dadf36cd57bb9b4978b6e09b124c2137a876b4d99ba3837266",
+          "time_s": 0.16000000000000011
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113108,
+          "file": "state-005.png",
+          "sha256": "674dd8a1c077c825d09d6e0ca4b855ad624f784ed97f9d9341d4fa546cfb95e0",
+          "state": 5,
+          "state_sha256": "e394e2870015de5b3ded6cc383712a3179f2a6082d0af8cb609c8534a24e5a5b",
+          "time_s": 0.20000000000000015
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113273,
+          "file": "state-006.png",
+          "sha256": "957a6ce10f444033b6ce6962965163155a724f6477c40d848aa79eb7eeea1e0d",
+          "state": 6,
+          "state_sha256": "8626ff9b69a21ef93c937d1ebc982021238c6dcdfbaf09566176484b3f1e8871",
+          "time_s": 0.24000000000000019
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113446,
+          "file": "state-007.png",
+          "sha256": "8295e63d2d32051be3f2d12910f1e82f5cdb86c59b002d6fb080dff4a7ba835f",
+          "state": 7,
+          "state_sha256": "f4a8667e6d45dec92fb490c2cf3ec8a24300750f397524b3aab0e1bef5f5db2c",
+          "time_s": 0.2800000000000002
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113473,
+          "file": "state-008.png",
+          "sha256": "9a51f63222d1ca0b77c1d85e2448f97297ca9c9de07de5734ea6849cfda01504",
+          "state": 8,
+          "state_sha256": "f01ea017470151f4721556c183eeaf82e05ce0d5b591159c6fb21c46f2917c31",
+          "time_s": 0.32000000000000023
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113430,
+          "file": "state-009.png",
+          "sha256": "6e276d8a995ce2ed963da3b9f5df803091b1dafe17f81f950857285dc52596ba",
+          "state": 9,
+          "state_sha256": "678332dad78ea9f36854047e1fae0591350b31933f75593ebd952e0ba24e6096",
+          "time_s": 0.36000000000000026
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113383,
+          "file": "state-010.png",
+          "sha256": "0faa203e1cac5d521b1c993e3c9ac24cb6e0ce8dfd4e321f12eeb319627d2594",
+          "state": 10,
+          "state_sha256": "3880539bb7b04bc5917fb6f0c811b01e870060831aa4c45929eec617e37cbc92",
+          "time_s": 0.4000000000000003
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113140,
+          "file": "state-011.png",
+          "sha256": "e6fa98a0dc1587fe28b9da33331b292d1a3617b4c21816fcbf900946929ecbf8",
+          "state": 11,
+          "state_sha256": "b56a402aba293ca4a4efd9c8fddd1ba3668f86a074c76d41b8074a25ad951676",
+          "time_s": 0.44000000000000034
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113558,
+          "file": "state-012.png",
+          "sha256": "a7bb6f471887befd39034301078b8d139709778bac32256807a525a72afb4fdf",
+          "state": 12,
+          "state_sha256": "f48a43b1ebbf1a0bdb37f6070f31356f978cb3e3a9e1756276b8f77449735700",
+          "time_s": 0.48000000000000037
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113610,
+          "file": "state-013.png",
+          "sha256": "5421351fa4cf93aa89426ea1ebb8326116d1458db10184c13e4dda91fa73355f",
+          "state": 13,
+          "state_sha256": "8131be8425f76d2a5bd161d76822f46f88f93aafeb379bc8aeb7757d6be0ecf2",
+          "time_s": 0.5199999999999981
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113670,
+          "file": "state-014.png",
+          "sha256": "9f1d163666e3ef284b97a8531835b938516b4a9263e3790c88e29105ea37fc4a",
+          "state": 14,
+          "state_sha256": "e35b1be062d66a343364237ea3d8420c38a28cfe346f7fef47fac092f64ed942",
+          "time_s": 0.5599999999999937
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113710,
+          "file": "state-015.png",
+          "sha256": "af60b9cd2f2c61a87c0b8a0bb71debb839c36c5d99817f2e54d82ff7f827fa4b",
+          "state": 15,
+          "state_sha256": "02cb4c369f62cdbcd5a2c6d17a3984b9b60ac227babf010b32d744d30555fe15",
+          "time_s": 0.5999999999999893
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113556,
+          "file": "state-016.png",
+          "sha256": "904596b7963f540ad3eb7a3fc15da5eb1c2687f94f2a47f830fb201239aa4a47",
+          "state": 16,
+          "state_sha256": "d28acf82a98a326e56fc0668a34b97939875f2fd173a2de43b6e1c183ba11276",
+          "time_s": 0.6399999999999849
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113785,
+          "file": "state-017.png",
+          "sha256": "dc6fefa093fb82ce1f137e9697af35f652c57d22a7c820d6bb3253491a94024d",
+          "state": 17,
+          "state_sha256": "10fa5a236391c89c7ace882d2330d46f78e9e7eaa21105572a88af59d114ad5c",
+          "time_s": 0.6799999999999805
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113661,
+          "file": "state-018.png",
+          "sha256": "3ef1806b75e25e4eedecb4a6ee1636fbe537bc43e90fb53528ab453588dfdacb",
+          "state": 18,
+          "state_sha256": "055a9fdad5b4ce370272ee49ea7d1a3d11b1873088cd2e7699457b0f9897d8cd",
+          "time_s": 0.7199999999999761
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114029,
+          "file": "state-019.png",
+          "sha256": "e258f9140359bf14f158c61540cd5ff433252a28260a5f0d0f32964638aa1783",
+          "state": 19,
+          "state_sha256": "08dfc99d676d9595ab449659363ac86a2daa20c227d0adfd8cdb7916ed11b52c",
+          "time_s": 0.7599999999999717
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114035,
+          "file": "state-020.png",
+          "sha256": "0e61320ca035ea7200850969056d625e81399fd24018a7570ff8bb1cb7e436d4",
+          "state": 20,
+          "state_sha256": "d961d2d0823de4dd8495ec6c22c104537f81fab9d1d0a4fa906d60c11a18f61a",
+          "time_s": 0.7999999999999673
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114275,
+          "file": "state-021.png",
+          "sha256": "e7bb4e163dd4d96a0f143c43180f6cb9fa5e565b4941f0b4f0d28cdc8e7163e0",
+          "state": 21,
+          "state_sha256": "3dfd26461b64a6b96d858b27ea83fa80648104760e7ea5788a70186803243aea",
+          "time_s": 0.8399999999999629
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114372,
+          "file": "state-022.png",
+          "sha256": "e55887b38b7fc94cf823a8e8be09c92e87ed5e332bdbf1feba710d4bc8800c32",
+          "state": 22,
+          "state_sha256": "6946187c0aa39070bba56a2bcc648c23bed2f966661de3c5005d242abb8e71af",
+          "time_s": 0.8799999999999585
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114534,
+          "file": "state-023.png",
+          "sha256": "b16eb52cca82a14041ee2790bdd6e7f9d5ed359a011a0ae80b8cd4287f9cfb84",
+          "state": 23,
+          "state_sha256": "fe711e95c41ce04b146daaa4d97a446e507e0f08760e6e212af6e5f611954394",
+          "time_s": 0.9199999999999541
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114646,
+          "file": "state-024.png",
+          "sha256": "b3bd8bb4eb681518ea710a6df3f0189dd48b3f18ebfe639d361a70cc6b710a8a",
+          "state": 24,
+          "state_sha256": "2920553db3dc4acb06047d92f768277f89b179db95959a992d70331e84fa4afe",
+          "time_s": 0.9599999999999497
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113845,
+          "file": "state-025.png",
+          "sha256": "20fbc98ad01bb069e6f2c7b5521473e27fd27a74cc155b369fbc2a9fd6ea587a",
+          "state": 25,
+          "state_sha256": "efa63ffd17f4da1078c09732de66d6f4811cef65843c1746e24d8ce4896c4311",
+          "time_s": 0.9999999999999453
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114201,
+          "file": "state-026.png",
+          "sha256": "9df9bb625e4aa41f0eef9a54590536514d79adaa7ddf11df02582989cc61e00e",
+          "state": 26,
+          "state_sha256": "9aeaf70263e71e3ad547e58b8314e9c3f8d0c8ed876e54ecece4be37e410e3fd",
+          "time_s": 1.039999999999941
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113912,
+          "file": "state-027.png",
+          "sha256": "63cb14a5fadce8b862611f302f6acfcdf6ff0d72e7985a4b99e9a7d23b30903d",
+          "state": 27,
+          "state_sha256": "f8910e60a9cb60980c808b74f6822814600c79eed95298c68fd971ca86d99ecb",
+          "time_s": 1.0799999999999366
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113699,
+          "file": "state-028.png",
+          "sha256": "1e13de4e73c4f7a90cd20b50b72c66742b65d1c9ff581483c98e2c86fd7ab508",
+          "state": 28,
+          "state_sha256": "f042245843a117fcbe3f110b41cc005c62629c1e34532796d728acbd898c00eb",
+          "time_s": 1.1199999999999322
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113763,
+          "file": "state-029.png",
+          "sha256": "d7fb810b7b9da250f2d5a59d7aeb07e2a22fe9b0a1d60cf06e149e1c56817e87",
+          "state": 29,
+          "state_sha256": "2c03a4f36294056879f1a9b26a108ddab22c34f05d3be95d7a447398b5a1abfb",
+          "time_s": 1.1599999999999278
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113686,
+          "file": "state-030.png",
+          "sha256": "b1fed85bf5ccfed0dfb8d1388d70e2d2680fe8b180b921cdd728df42dcc89e40",
+          "state": 30,
+          "state_sha256": "b58b0e775d73c2d0b21c21df49b2ce12165abd0eaf9d3bcf7a7a830747d62998",
+          "time_s": 1.1999999999999234
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113773,
+          "file": "state-031.png",
+          "sha256": "9b8d7684cf97676cf12ae3f60f5dd367a81a8c4d6a16e67fddb310d86dab690b",
+          "state": 31,
+          "state_sha256": "d685d828d6d763fe810f22943b3ebbd80603059b0618152bde57d8a686ac377d",
+          "time_s": 1.239999999999919
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113893,
+          "file": "state-032.png",
+          "sha256": "b7533758a84e9d7c3849469ffa34570b0210fe3381e0a329913fd793643e87ba",
+          "state": 32,
+          "state_sha256": "5610becb60ee2859ba475f6638c72b0c2633b4d534a178764f621241ea6c2443",
+          "time_s": 1.2799999999999145
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113493,
+          "file": "state-033.png",
+          "sha256": "fc3167deaeb903833c9e0c14ebfcca7eb0d2beae8c6e9e67ea1ca0a0da719f0d",
+          "state": 33,
+          "state_sha256": "4975aefabf66a850b89f7303bb20cae5e1038dfef3b3414659ea30c99c4f11f0",
+          "time_s": 1.3199999999999101
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113697,
+          "file": "state-034.png",
+          "sha256": "c5f493467927d957fad984d63f619ce6424154c3a62fdc85aa8ab3251f9c5b6a",
+          "state": 34,
+          "state_sha256": "4ff12331f08c2030778123a9024c668c7b9c45a9fa4ada362e3ceebe7f05e240",
+          "time_s": 1.3599999999999057
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113984,
+          "file": "state-035.png",
+          "sha256": "f58be7128d2ec9e34c14a1acb7f4737d4b2e236d4994d454b37690b8d766a574",
+          "state": 35,
+          "state_sha256": "e93d6fc41f96160fc12edeedc11baf0aac0b2c7e900a531bb19cd5929f2a22f9",
+          "time_s": 1.3999999999999013
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113610,
+          "file": "state-036.png",
+          "sha256": "72a74264ffc3058af303835699a9c3897c5ab6e59151fef1e1b0b017957755b3",
+          "state": 36,
+          "state_sha256": "bc9f3b836f2967ab2e7eb759bd83eaa33835187777dcdff851b6cdb190ebbfa2",
+          "time_s": 1.439999999999897
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113637,
+          "file": "state-037.png",
+          "sha256": "9dfc849f13c620eb8a770cd10c26bd6975b30647d2faaee172a4b5526285f344",
+          "state": 37,
+          "state_sha256": "d6f6e395230b58c67cabb1137b3ae90c2787c89ff73a7056d4030b2af57721f7",
+          "time_s": 1.4799999999998925
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113423,
+          "file": "state-038.png",
+          "sha256": "09f3f1ef00b3d10430b11d552d5de739ba70b50df8f37e7c8c727017c370c747",
+          "state": 38,
+          "state_sha256": "37cbe2b6f817414eb547020260d42864ef6df107be0304d3791c6c782785ea82",
+          "time_s": 1.519999999999888
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113347,
+          "file": "state-039.png",
+          "sha256": "d9bed3f344c3d577825de60e6266b4bffb3b757224bdadc0937d73bb45948910",
+          "state": 39,
+          "state_sha256": "7d82836aa276fd663f974cf7fdea89be2153d9ef6fef79cf0e9deb905865eaf5",
+          "time_s": 1.5599999999998837
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112637,
+          "file": "state-040.png",
+          "sha256": "ca5894ed36f3f8a44782ba23a6082adb722742d5983260f8f2b2791e0774b117",
+          "state": 40,
+          "state_sha256": "8b42d33ade57c8f9e4afe2f3e5769d0fcaa71ba5e1fec84dd2cdc27bb1223ca2",
+          "time_s": 1.5999999999998793
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112332,
+          "file": "state-041.png",
+          "sha256": "e8f1a5b636138dc52e0df6ee3e42ee6bc1376945b83c1cd0e1154ab786812a09",
+          "state": 41,
+          "state_sha256": "4d6a08e489ea9dc492fb4ff56f8087643f328ae76a3e25dc2f67ab575681fd8f",
+          "time_s": 1.639999999999875
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112785,
+          "file": "state-042.png",
+          "sha256": "a4479190a47c684c9a0e691b87d8071d5d2da895a3d99ee3a1e6c01d77dc22e8",
+          "state": 42,
+          "state_sha256": "869be4ded0f482b26981cbd15b9c13cb94dd54db450dee6a66b3b68a76d1eb99",
+          "time_s": 1.6799999999998705
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112623,
+          "file": "state-043.png",
+          "sha256": "acb86d22be467b9a87556f95f09c2aff61bbce9af965d9035b7fd584e29b1d61",
+          "state": 43,
+          "state_sha256": "75678c436b3e9a209a0697b97c3a52ee39dbb7ebd7227ddd02d2ebf7a41442c5",
+          "time_s": 1.719999999999866
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112319,
+          "file": "state-044.png",
+          "sha256": "600ee1227957e7ec1bcd5582d7d09daf506eb11f4d4dbb7ba2a02943cc53e401",
+          "state": 44,
+          "state_sha256": "0b6a0a01c5999bd80f734bba4642fab078e6d1a22c3d42817bba48e9cb47274f",
+          "time_s": 1.7599999999998617
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112897,
+          "file": "state-045.png",
+          "sha256": "b052a1958692f184fd3b92afb46093ad5b2efafeea4e4e9655cc644dfc562348",
+          "state": 45,
+          "state_sha256": "f1c6d5d0e84636b7ac3fe582f49ace681c36d67e3f9de39471d387e2948ef4c2",
+          "time_s": 1.7999999999998573
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112399,
+          "file": "state-046.png",
+          "sha256": "6ead445928785add76156a03e0f940dfcf42d723a1eeda42347454c3bae7b5d2",
+          "state": 46,
+          "state_sha256": "e6db51bf6384ca5111775c97b5671be6e3925302120b850a21af587e74a9fc8a",
+          "time_s": 1.8399999999998529
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112510,
+          "file": "state-047.png",
+          "sha256": "2cd24c39bf701236d787e2df43d4a3ba5f40f0fafdf096ea05e85a34cf993a3b",
+          "state": 47,
+          "state_sha256": "74052a9cc31870a4fc735f6a137e627b369fc2f2f45502a3467d55b83b4b023e",
+          "time_s": 1.8799999999998485
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112826,
+          "file": "state-048.png",
+          "sha256": "2aa5994fa336149d298617956ea4a7b8c24377202b1c5afff135b4c12b2d164b",
+          "state": 48,
+          "state_sha256": "08a8e1c84a4045cdb9a23a928689251e9fde6b066989872e0ad159c16b0f163a",
+          "time_s": 1.919999999999844
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112793,
+          "file": "state-049.png",
+          "sha256": "8fb3dc3dcf8874c4278e24a2786d173b47650d35a23148925d8598bbc2b2fe7c",
+          "state": 49,
+          "state_sha256": "c017db539f0122747838a0a178fa335d06174e181431c9b9355e6e10f74859dc",
+          "time_s": 1.9599999999998396
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112680,
+          "file": "state-050.png",
+          "sha256": "ae28c1b88c26ff06bd8615330e6abf1d3d8ab88eae1cf93ded6482a15c6aedb5",
+          "state": 50,
+          "state_sha256": "8bc693f8052bb6435870757e1bbb97aa3f4e5cd83a4053146b8624ea2edc5838",
+          "time_s": 1.9999999999998352
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113048,
+          "file": "state-051.png",
+          "sha256": "589d05ccf1b3e4791a38a951645329664917a788cdcd5d88d74e064929e6cb8a",
+          "state": 51,
+          "state_sha256": "5dba278393c980f18b8bebff97b891db1d5e2690b68503a8bb37540affa3afa0",
+          "time_s": 2.0399999999998486
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113216,
+          "file": "state-052.png",
+          "sha256": "6b4b84f864cf0bf05b685fd193ebf5e808c453429cc1d28692f31a6381e19f1d",
+          "state": 52,
+          "state_sha256": "eefbf1ab107228151eb669546565e4cae1988e796e3cb2188b6a0445e4902daa",
+          "time_s": 2.079999999999862
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113228,
+          "file": "state-053.png",
+          "sha256": "df1e4e7b254d10aee7a0e024704b57cb560c5d1a714ca56b1b12883d350f013a",
+          "state": 53,
+          "state_sha256": "a023f3761a5059c9b2e906194092d3505def573a90d36992bfbbd29ef1a14d90",
+          "time_s": 2.1199999999998753
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113015,
+          "file": "state-054.png",
+          "sha256": "218899c82a6920465b39d643871a50b6d1471ecdcd3c887e54a303cabf0244aa",
+          "state": 54,
+          "state_sha256": "faddd2e70dca4fd5f20ce4578b31e26b746b739c4f9fcd020ea8363ea9c2cb2f",
+          "time_s": 2.1599999999998887
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113070,
+          "file": "state-055.png",
+          "sha256": "86208603f1221ed35cf0fe6fb0b374a0af2021c59a542c9e3e54c40d54e8e86c",
+          "state": 55,
+          "state_sha256": "bda60dee28b94e1c6de242f351abefbde84dd296dc36184c871411b239d16d1f",
+          "time_s": 2.199999999999902
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113202,
+          "file": "state-056.png",
+          "sha256": "906164a5a074c93692a83ab75addc7eb4158e622693525d661bac5b402b13ec3",
+          "state": 56,
+          "state_sha256": "f52cad07eb2855ba055cb4412dcc0179fdbd9638973def8ba2db2badbeef2477",
+          "time_s": 2.2399999999999154
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113202,
+          "file": "state-057.png",
+          "sha256": "24f3ba64503ef8dbd31e9ddc9dd095b3a53b253e2d1e3e21a3ae60f19087e4bc",
+          "state": 57,
+          "state_sha256": "54283b41101c6291933e4319610ae44af9d2acaa49e86cff386a6d5522d7f8f6",
+          "time_s": 2.2799999999999288
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113402,
+          "file": "state-058.png",
+          "sha256": "cb87d802ef4a96588d25e8ce9af30f70a0b2323eb6cf8c1dc9dd95d49964767d",
+          "state": 58,
+          "state_sha256": "5d36f956013728b09094ffa1edafb5f812c32faa7eb39c3be8feb29b6c913bca",
+          "time_s": 2.319999999999942
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113343,
+          "file": "state-059.png",
+          "sha256": "d33a143529e9ba010cf3df7f61a36a67efde9e1d2a5ead0957000aa49feac55a",
+          "state": 59,
+          "state_sha256": "f849c4a00b9bcd56521c8cfab3e674b892be392ba697661568efc6089e8b0d0e",
+          "time_s": 2.3599999999999555
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112961,
+          "file": "state-060.png",
+          "sha256": "0384a8afd0f4ada1a001e695149ab682952300a4d82208c27800fe32ceee6a7d",
+          "state": 60,
+          "state_sha256": "8a86a962982ea8d362083912ba964446c726a5540867115dc095677d13e80f3f",
+          "time_s": 2.399999999999969
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112658,
+          "file": "state-061.png",
+          "sha256": "68c10967db924b8643f64415064a79e8df21ab35c9d584e2e57f182af920952e",
+          "state": 61,
+          "state_sha256": "18f025c24a8dbc7d3e5752fd855dff79a1388abe343a9e73d44bd89744cafec8",
+          "time_s": 2.439999999999982
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112981,
+          "file": "state-062.png",
+          "sha256": "615c7ba5bf1ab2874bbf22117497769c196d1ca46cf4b6767ed6de0d127b34aa",
+          "state": 62,
+          "state_sha256": "1d66ddea3eb9b14140dc4941f0d58592af95e04ca2c1e7f61e9d6d3deed9e27b",
+          "time_s": 2.4799999999999955
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112854,
+          "file": "state-063.png",
+          "sha256": "c9d286b8295243bfba7b003e4fe2ca729a94952022b2600cbea283d324973f49",
+          "state": 63,
+          "state_sha256": "25c4f92968b070f80dacb548ec3e363dad53b2f0159823a3dbc2d2c1c94fd222",
+          "time_s": 2.520000000000009
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112586,
+          "file": "state-064.png",
+          "sha256": "a95d4e949e93ce1cb969c767ad44d2c41cd4c77941039c1304e3754befd1c25c",
+          "state": 64,
+          "state_sha256": "a8836433167e2fe4fcd6d7f0f582fe07b2d36e917bb315956d6188a1a6f5c95d",
+          "time_s": 2.5600000000000223
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112755,
+          "file": "state-065.png",
+          "sha256": "7a82e5c8afb80177c8b371d78c654e909745d9f03e0bf94edf62b44075f59219",
+          "state": 65,
+          "state_sha256": "f85602410350a5619e64a8139edc835925cdb0e0b2e59e6a3b85f562a954203a",
+          "time_s": 2.6000000000000356
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112413,
+          "file": "state-066.png",
+          "sha256": "1d87378aeafb327b3817f993530f15f32ff4c1c566db9324d3db4e28685c4d8c",
+          "state": 66,
+          "state_sha256": "080ca6cb706482560639f87c43b68005af7a32427f6e2b27ab3507b8555e399c",
+          "time_s": 2.640000000000049
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112590,
+          "file": "state-067.png",
+          "sha256": "fa47df1965bc13d3a68721b8ea69394abaed66172726b44cb8fbf515d9f2c09f",
+          "state": 67,
+          "state_sha256": "ba816f7103cd1331888a3f9fc038723dcdaf35c0a93e1cb845df5ab9384106dc",
+          "time_s": 2.6800000000000623
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112831,
+          "file": "state-068.png",
+          "sha256": "5af77734cf168adda2879554cd58f0fcc4c8ee7082739e580c875a118c924a30",
+          "state": 68,
+          "state_sha256": "cadd148caf4f77736dd046a3ea2fb7f5345dbacffa028b9c783427b1c392f050",
+          "time_s": 2.7200000000000757
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112841,
+          "file": "state-069.png",
+          "sha256": "eee5a27ecc6d4c5fc890813e2d94496105a6df368a1ebaea58367b8d9ca0c4f1",
+          "state": 69,
+          "state_sha256": "954d68202e16a181327bb28f2f8e845f5f78945a504d3a474ce464b1424a9627",
+          "time_s": 2.760000000000089
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112881,
+          "file": "state-070.png",
+          "sha256": "c9ec23d48a610252531df2bc948115cba74d702efb2ee7a37d0ae407316d4c80",
+          "state": 70,
+          "state_sha256": "7e8c38f2f7ee141855cb7de86d907294c84c855286b08b63b875730af25a453e",
+          "time_s": 2.8000000000001024
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113262,
+          "file": "state-071.png",
+          "sha256": "9122dedf43c47ca35ce9900ad01ddad632618ecb3cffdbe55edb6ac2a64b4493",
+          "state": 71,
+          "state_sha256": "9c5d859d4942583da9d0b709f79198bc0fc30fde6ce701783b507b0284cce9e9",
+          "time_s": 2.8400000000001158
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113540,
+          "file": "state-072.png",
+          "sha256": "05f957b25319ea6d0407b034ab74acd2a35c13ac94738d1c630bc0e6cf4f82c9",
+          "state": 72,
+          "state_sha256": "9949c15330de5e92bb57e39de3524568b1cc05077f281a0a00433e648dc45f45",
+          "time_s": 2.880000000000129
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113454,
+          "file": "state-073.png",
+          "sha256": "9be6d4a120b94a5ea75e08fe8ac83fe800488622589286449309d7f833b245c0",
+          "state": 73,
+          "state_sha256": "28327f06e2b3cc5ed79da20eeaf81c369445ca7a45652b033b88c32a66a2f188",
+          "time_s": 2.9200000000001425
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113672,
+          "file": "state-074.png",
+          "sha256": "28f4db7a15b071471b783881f68a6bedb31d4701defef03621f6f123dc120ca9",
+          "state": 74,
+          "state_sha256": "e243f5352933751f13b928ba1cf72705c2309da3a8de5052dad84fd95d7b8e6a",
+          "time_s": 2.960000000000156
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113621,
+          "file": "state-075.png",
+          "sha256": "c803cf80a8d210814fa870f72d8c751ac0d837e6083d605e000218b8188e2f0e",
+          "state": 75,
+          "state_sha256": "dfc4b333e420e0576abfbc9ff575edce12ef30e7d603f6266a7593bc5b75b5d1",
+          "time_s": 3.000000000000169
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114105,
+          "file": "state-076.png",
+          "sha256": "dcc15e129445f68bd9cec3e15f7f360ef90129087fff4f6d668937e064ad7e5c",
+          "state": 76,
+          "state_sha256": "7b3e140ae053bddbdf4fb45f1d44d1d407c8594ad5c5e878ccbba8edbee51aa8",
+          "time_s": 3.0400000000001826
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114017,
+          "file": "state-077.png",
+          "sha256": "6188c6d20043b503fa26543fee5a28f0c7e1ff5bb3d54b7d4c96da7c1a0f01bc",
+          "state": 77,
+          "state_sha256": "2545a016fb9304e39aa80c9dd54f4c33358069b3070ae38f2c713d042e593031",
+          "time_s": 3.080000000000196
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114184,
+          "file": "state-078.png",
+          "sha256": "9548af0cbd309275e6ff475d30439d57e8ac08329bceec8534a35bc8b2fbe580",
+          "state": 78,
+          "state_sha256": "4d3d8c8cf1736c61b32ac5031b8d0c2d08491921b071743b0f4be31efaec19f0",
+          "time_s": 3.1200000000002093
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114053,
+          "file": "state-079.png",
+          "sha256": "bb557503c75e077ea4a34e5274c10eb6bf986e7f59960394f526e86b69fa3ad8",
+          "state": 79,
+          "state_sha256": "57cb97f1aa57308ddfdf295e10b90b27c699aa1cf4af2d67b14d6f7600af8075",
+          "time_s": 3.1600000000002226
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113924,
+          "file": "state-080.png",
+          "sha256": "b4d0ea66ac949c0405ab48a8ebac35664110b1e00961a82a7d6493e8f7f36968",
+          "state": 80,
+          "state_sha256": "89513fc822ec72517b35d32e1bff94eea6569a8b09abbf9363df6a1fead9cd7b",
+          "time_s": 3.200000000000236
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113760,
+          "file": "state-081.png",
+          "sha256": "b68047ee6442aed11c1411be3e7e6509464905830ba94f4dae0768d6214314c2",
+          "state": 81,
+          "state_sha256": "2347b0ab114a88c2bd991f18ca73bbb1a887878bedcc2c33e4b86defd5af76c9",
+          "time_s": 3.2400000000002493
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113772,
+          "file": "state-082.png",
+          "sha256": "0aa7ef302ee1c3bbccb6adf4c8c95e2cdc317b3e9857843e1d3468ad0f158cfc",
+          "state": 82,
+          "state_sha256": "d625db10d10402304f96c0e291b0d9c42632325cdf8f647d81179e9cefd7ecb7",
+          "time_s": 3.2800000000002627
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113989,
+          "file": "state-083.png",
+          "sha256": "8065fcd19a9cb819c42a2164524b11c9e38b2ed089880a58fea56210099e98d1",
+          "state": 83,
+          "state_sha256": "44e7c748426c1dd79328d81de143410cc68888ad0065d7cba6a7226af31808c3",
+          "time_s": 3.320000000000276
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114265,
+          "file": "state-084.png",
+          "sha256": "eb9c6c8abab919133b2259fa41a40d65ab1a4b12e89babf76d5c56acf850ebb7",
+          "state": 84,
+          "state_sha256": "227b32418edcbd787ee10cdff11bf3e66ddb824184c6c3e847d1c5f96fa8c3a8",
+          "time_s": 3.3600000000002894
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114457,
+          "file": "state-085.png",
+          "sha256": "3705068a996ae33265491a2244209325a44ea6583a56d5bd750e81977879768a",
+          "state": 85,
+          "state_sha256": "b57d6d659e3cc6059be1be4559462e4c9184de6827c16dc292964261c999b599",
+          "time_s": 3.400000000000303
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114242,
+          "file": "state-086.png",
+          "sha256": "388f7944215600d5f273cec1121c35c0c4e8167b3a08b3fa3ae73f7eaf47af5e",
+          "state": 86,
+          "state_sha256": "aaa1c16e0ff776a16f99d6d6ce338c35da4870f7bfff83abdccf943cdaa8b556",
+          "time_s": 3.440000000000316
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114012,
+          "file": "state-087.png",
+          "sha256": "d7efc69fca9cf211c340295a8e8404f950cce2dd199493f326ff9ba240d9442f",
+          "state": 87,
+          "state_sha256": "8b99343eae944332fe0ae11ebb8a7903a3344e82d93b084f881334f57e57ecd5",
+          "time_s": 3.4800000000003295
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114395,
+          "file": "state-088.png",
+          "sha256": "7067d9fa7e62e9ffbd15b2d4e14b1e1ad234ac1a468ecf2ece38729a25f5add2",
+          "state": 88,
+          "state_sha256": "0d75a910c95d8001899011951caa77e0b80faa644d07979f4a5ea205cf3dc6d7",
+          "time_s": 3.520000000000343
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114831,
+          "file": "state-089.png",
+          "sha256": "0f4f13b6464144610fb3410788fd03fb1d9cd56c672203a49f6b9afd33968ec4",
+          "state": 89,
+          "state_sha256": "3d2e19a5734b90d790826eeb18aab34cc442ba4334ee5d7747e6fee414624296",
+          "time_s": 3.560000000000356
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114450,
+          "file": "state-090.png",
+          "sha256": "5b9f690a4386fbd4e8347d6834825ff65e23b1dea8088449bb91909dc0173d1f",
+          "state": 90,
+          "state_sha256": "2e2abbd3711545aa13fe8a2bd96bd5196bb96e81225c336d92f2e1152f9d7299",
+          "time_s": 3.6000000000003696
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114181,
+          "file": "state-091.png",
+          "sha256": "f8ad80df8716dc7ddb02cbe22cbdb3579b16bd4af30733d045cdcc61004364e5",
+          "state": 91,
+          "state_sha256": "e6f23c009ccbcbfaafe9b6078323e2c7d0cf39f547bd919733034c11531c7bcf",
+          "time_s": 3.640000000000383
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114202,
+          "file": "state-092.png",
+          "sha256": "cc9ad350e76bcb47ec246722ea37b37dd34085374bf53282b9fce27a3fd01f85",
+          "state": 92,
+          "state_sha256": "7871882d66903265eef5532dfe2a5224e486096a6eefecefa9ed5fe0ad09e333",
+          "time_s": 3.6800000000003963
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113852,
+          "file": "state-093.png",
+          "sha256": "6a30409be8b6254b28a9b06d4159b0ce9072525278e32b045acc6eea25359946",
+          "state": 93,
+          "state_sha256": "54b7b76a99eef33d4869b66d4d0900a868ffd351d54ad8da964b00e7e49f0b14",
+          "time_s": 3.7200000000004096
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113834,
+          "file": "state-094.png",
+          "sha256": "120743a854c542007678464e1cfad9c602a92dabbc97425df3cf37609c48f562",
+          "state": 94,
+          "state_sha256": "86eac819719619c259406998ee57c1d3bef810ee5da42b2a3f3113c15d114fb5",
+          "time_s": 3.760000000000423
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 114060,
+          "file": "state-095.png",
+          "sha256": "cc2f3246d20dcb15802de6780c2c045abda13b235c7c7c999dfb3f09cf23e5e3",
+          "state": 95,
+          "state_sha256": "d6d0aa367f246758a014984be4013dd859423abdfee764c4c3cdefc4b2335e13",
+          "time_s": 3.8000000000004364
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113671,
+          "file": "state-096.png",
+          "sha256": "d22e333c5c9a6e02237ea9f2d3111302a8eb95bd26ecd98f0b43ef6ab15b8b54",
+          "state": 96,
+          "state_sha256": "423670ef3096c1b30a87757de4c35e77e2793325f9e57eee7b9999d0948f8df8",
+          "time_s": 3.8400000000004497
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113632,
+          "file": "state-097.png",
+          "sha256": "94efe5d034f33b96b5d4664843989f232c41cd7870e6a0b30011d46987438f59",
+          "state": 97,
+          "state_sha256": "6b7c1541834b457eac5071a5587d1bd50216bb1d7adaa4ee653a1e74a0178ee8",
+          "time_s": 3.880000000000463
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113502,
+          "file": "state-098.png",
+          "sha256": "af1af155c9696be0d8574ba6e75e5f17777e3a07b52eb00b72929069817b949c",
+          "state": 98,
+          "state_sha256": "ed705a7ea3e251271e1b6d9fc44f39fe92273e245269b8fc0eb16ca451892d0a",
+          "time_s": 3.9200000000004764
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113449,
+          "file": "state-099.png",
+          "sha256": "9b77ccb59606a9320e0faf781f8a9a66cf348b2316edc5b2d123926db52c29ed",
+          "state": 99,
+          "state_sha256": "8311b92d706b71942961a11498d3da1228f6ca87a258eb6a28736caed52bd290",
+          "time_s": 3.96000000000049
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113153,
+          "file": "state-100.png",
+          "sha256": "4f35d0799700d6455ea62b10b28042981b6958b503e2a85868da27ec1e7703bb",
+          "state": 100,
+          "state_sha256": "2e9b7d0fc256fa6bb7d423f44d5f579a71dd1ea3e47f44a28a192a447a4d99e0",
+          "time_s": 4.000000000000503
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113264,
+          "file": "state-101.png",
+          "sha256": "f07843c86bd864d5ddb2fc763701cddb2b9b4c2ee43303ede5f5064449bd20a6",
+          "state": 101,
+          "state_sha256": "e90bdb335f0ce430d991090717e9b759e0354af96312439adf1622270d9e2b43",
+          "time_s": 4.0400000000004805
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113468,
+          "file": "state-102.png",
+          "sha256": "a773dd93a1e022568c963f9591a58d79c0fb0d33a0157c15dd48e386cd8ceeb6",
+          "state": 102,
+          "state_sha256": "6101a9dd873a7821af89718877e630441398d68e28095d9f6a50d47839d1092f",
+          "time_s": 4.080000000000458
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113580,
+          "file": "state-103.png",
+          "sha256": "c7a4c3b1cb880e29b1e7ba8b7fc4de810b891d13a6900dd8b9e674ceee1b5f6b",
+          "state": 103,
+          "state_sha256": "568ee07b874f71bef5285636c8353e24af265afecd2f2cb3d36cddeb50519202",
+          "time_s": 4.120000000000436
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113502,
+          "file": "state-104.png",
+          "sha256": "82068eec3c43a155cfaa12cb46c1b291e6aef0f7960e98126337872ebb606a26",
+          "state": 104,
+          "state_sha256": "8da88f3a8fbb7470ca809c73f0fa34013b21e650adc3aa76d12d129a8aced5ae",
+          "time_s": 4.160000000000414
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113571,
+          "file": "state-105.png",
+          "sha256": "35d475bff50a54fd06f5008af541f5071d160291138f22f3dcff028537e5d4b2",
+          "state": 105,
+          "state_sha256": "af5c20fd3be0225b987538bb0eb984020b5d34a258408d155bf21d52e3649dc0",
+          "time_s": 4.200000000000392
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113615,
+          "file": "state-106.png",
+          "sha256": "93a5ff21cca193bf021c1c55617cd452ada492ed40dcb1d88b215c0cd515fade",
+          "state": 106,
+          "state_sha256": "ccaff675e09b82db3a49d20cd1630044a6616a5142d93b52f6324e55937bb5d1",
+          "time_s": 4.24000000000037
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113622,
+          "file": "state-107.png",
+          "sha256": "3fd65dff06562fe735e54b9b460a7768603180437e264c7067478450c3f6c291",
+          "state": 107,
+          "state_sha256": "c9dd2643844fd21d163d285d8f6b5599d092510c4c2fbec7e8df9d27e0eb772e",
+          "time_s": 4.2800000000003475
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113865,
+          "file": "state-108.png",
+          "sha256": "a11c79f5d44b71a73dc84d7aa4236735ed599da8652c3ca696273ba636cb4022",
+          "state": 108,
+          "state_sha256": "efc66517abc3d6b5a4d43ebbde26a832c6f1795d55a3c6f84948691ec8fb756f",
+          "time_s": 4.320000000000325
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113714,
+          "file": "state-109.png",
+          "sha256": "20adb1ad2bf10e59ea89b154fb43e3e02ec2b0a3c95f6ae7f867e1143c87e0ff",
+          "state": 109,
+          "state_sha256": "7af7eabdd190d0cddef16bd62846dd810e637e22cb6cc7e833fa9aab1c0f598a",
+          "time_s": 4.360000000000303
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 112548,
+          "file": "state-110.png",
+          "sha256": "e187861f76f4d798cced77452593e34e384b6a1aeb2bf6d0ee25f875aa2da9f0",
+          "state": 110,
+          "state_sha256": "4ba9f8a370e87fa19f634e4db542427e69e7c174c63557083d57a4b06dc6237a",
+          "time_s": 4.400000000000281
+        }
+      ],
+      "composition": "scripts/release_demo_media.py",
+      "dataset_terms": [
+        "CC-BY-SA-2.1-JP (BodyParts3D displayed adaptations)",
+        "Apache-2.0 (native model geometry)"
+      ],
+      "dimensions": [
+        1200,
+        712
+      ],
+      "excluded": "moving-view static context, moving skin, whole heart/lungs and the two excluded illustrative extensor indicis surfaces; optional MyoSuite/Z-Anatomy comparison surfaces and diagnostic contact overlays",
+      "limits": "saved-state visualization only; camera is fixed; biomechanical and tissue validation unavailable",
+      "run_id": "23945f13-419c-4ce4-b12d-c08458cd9ad2",
+      "sha256": "e7f2db6de76a7abdf65f96e99ec300bfdb1638829d2d7eda3816f4d8d2501718",
+      "states": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    },
+    "hero.jpg": {
+      "bytes": 139373,
+      "captured_inputs": [
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 185403,
+          "file": "reference-full-anatomy.png",
+          "presentation": "static-reference",
+          "sha256": "a44d05ca1abc789606c4a71c109bfd7cbf6413038f88c7062b5899b8f71bdd76",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "bone",
+              "cartilage",
+              "ligament",
+              "fascia",
+              "muscle",
+              "organ",
+              "artery",
+              "vein",
+              "nervous",
+              "skin"
+            ],
+            "position": [
+              0.43,
+              1.02,
+              2.95
+            ],
+            "target": [
+              0,
+              0.865,
+              0
+            ]
+          },
+          "visible_fj_count": 3210,
+          "visible_fj_sha256": "2b1125e8e86f5477dbf543a3c79a6f670dd13339caa786e274e86bfbe01123c0"
+        },
+        {
+          "backend": "Blender 4.5.15 LTS / Cycles CUDA",
+          "bytes": 579768,
+          "file": "motion-full-anatomy-055.png",
+          "sha256": "8af1ee70a44c54a559f42ab570b06716400307dfeb00a8b70318c525da4f9132",
+          "state": 55,
+          "state_sha256": "bda60dee28b94e1c6de242f351abefbde84dd296dc36184c871411b239d16d1f",
+          "view": {
+            "fov": 36,
+            "layers": [
+              "BODY",
+              "SKELETON",
+              "BP3D_BONES",
+              "BP3D_MUSCLES",
+              "ORGANS"
+            ],
+            "position": [
+              1.72,
+              1.02,
+              2.49
+            ],
+            "target": [
+              0.81,
+              0.3,
+              0
+            ]
+          },
+          "wall_seconds": 3.6226842619944364
+        }
+      ],
+      "composition": "scripts/release_demo_media.py",
+      "dataset_terms": [
+        "CC-BY-SA-2.1-JP (BodyParts3D displayed adaptations)",
+        "Apache-2.0 (native model geometry)"
+      ],
+      "dimensions": [
+        1600,
+        900
+      ],
+      "excluded": "moving-view static context, moving skin, whole heart/lungs and the two excluded illustrative extensor indicis surfaces; optional MyoSuite/Z-Anatomy comparison surfaces and diagnostic contact overlays",
+      "limits": "saved-state visualization only; camera is fixed; biomechanical and tissue validation unavailable",
+      "run_id": "23945f13-419c-4ce4-b12d-c08458cd9ad2",
+      "sha256": "2cf80d58cf04a2c721d0b2eb6b75de14ab31e90360088cf7574b9d3492d5fb94",
+      "states": [
+        55
+      ]
+    },
+    "matched-receipt.json": {
+      "bytes": 6166,
+      "sha256": "c9530cc9a4b5ae2de952417614e1db7e92043a8d6298937547fe9d19a467b344"
+    },
+    "matched-state.jpg": {
+      "bytes": 83455,
+      "captured_inputs": [
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 113070,
+          "file": "state-055.png",
+          "sha256": "86208603f1221ed35cf0fe6fb0b374a0af2021c59a542c9e3e54c40d54e8e86c",
+          "state": 55,
+          "state_sha256": "bda60dee28b94e1c6de242f351abefbde84dd296dc36184c871411b239d16d1f",
+          "time_s": 2.199999999999902
+        },
+        {
+          "backend": "Blender 4.5.15 LTS / Cycles CUDA",
+          "bytes": 579768,
+          "file": "motion-full-anatomy-055.png",
+          "sha256": "8af1ee70a44c54a559f42ab570b06716400307dfeb00a8b70318c525da4f9132",
+          "state": 55,
+          "state_sha256": "bda60dee28b94e1c6de242f351abefbde84dd296dc36184c871411b239d16d1f",
+          "view": {
+            "fov": 36,
+            "layers": [
+              "BODY",
+              "SKELETON",
+              "BP3D_BONES",
+              "BP3D_MUSCLES",
+              "ORGANS"
+            ],
+            "position": [
+              1.72,
+              1.02,
+              2.49
+            ],
+            "target": [
+              0.81,
+              0.3,
+              0
+            ]
+          },
+          "wall_seconds": 3.6226842619944364
+        }
+      ],
+      "composition": "scripts/release_demo_media.py",
+      "dataset_terms": [
+        "CC-BY-SA-2.1-JP (BodyParts3D displayed adaptations)",
+        "Apache-2.0 (native model geometry)"
+      ],
+      "dimensions": [
+        1600,
+        695
+      ],
+      "excluded": "moving-view static context, moving skin, whole heart/lungs and the two excluded illustrative extensor indicis surfaces; optional MyoSuite/Z-Anatomy comparison surfaces and diagnostic contact overlays",
+      "limits": "saved-state visualization only; camera is fixed; biomechanical and tissue validation unavailable",
+      "run_id": "23945f13-419c-4ce4-b12d-c08458cd9ad2",
+      "sha256": "b45d96f4042e27dacfce7c9ddf69f6029668bfb41277bf8e1e4996010f4df07e",
+      "states": [
+        55
+      ]
+    },
+    "muscle-inspector.jpg": {
+      "bytes": 121236,
+      "captured_inputs": [
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 176311,
+          "file": "desktop-muscle.png",
+          "sha256": "b38002a00afefc1c7f99f9122a01d28d4ea0f8ef0422d4dc8417b2201390f92c",
+          "state": 55,
+          "state_sha256": "bda60dee28b94e1c6de242f351abefbde84dd296dc36184c871411b239d16d1f",
+          "time_s": 2.199999999999902
+        }
+      ],
+      "composition": "scripts/release_demo_media.py",
+      "dataset_terms": [
+        "CC-BY-SA-2.1-JP (BodyParts3D displayed adaptations)",
+        "Apache-2.0 (native model geometry)",
+        "CC-BY-4.0 (MyoSuite display adaptations)",
+        "CC-BY-SA-4.0 (Z-Anatomy rectus display adaptations)"
+      ],
+      "dimensions": [
+        1440,
+        900
+      ],
+      "excluded": "moving-view static context, moving skin, whole heart/lungs and the two excluded illustrative extensor indicis surfaces",
+      "limits": "saved-state visualization only; camera is fixed; biomechanical and tissue validation unavailable",
+      "run_id": "23945f13-419c-4ce4-b12d-c08458cd9ad2",
+      "sha256": "8966f29e8ecac884cd35e966f8810af11e4f200d0d572153ad49b89664c886e0",
+      "states": [
+        55
+      ]
+    },
+    "muscle-quantity.json": {
+      "bytes": 25981,
+      "sha256": "971ddb13edc397714548aa89bf97384b9a8047131506a2001bf1c78a4723c80b"
+    },
+    "static-layers.jpg": {
+      "bytes": 173824,
+      "captured_inputs": [
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 143260,
+          "file": "reference-skeleton.png",
+          "presentation": "static-reference",
+          "sha256": "e490b00ab3ac5658ff23f978e0c9fb45fa1b9f3b6b379b4a2dd4a421aaceedbd",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "bone",
+              "cartilage",
+              "ligament"
+            ],
+            "position": [
+              0.43,
+              1.02,
+              2.95
+            ],
+            "target": [
+              0,
+              0.865,
+              0
+            ]
+          },
+          "visible_fj_count": 436,
+          "visible_fj_sha256": "27e4f5956203373c5e156409a451c61d9099353ccf800bee3d2e7d603a9875e9"
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 146640,
+          "file": "reference-muscles.png",
+          "presentation": "static-reference",
+          "sha256": "de949115e515116cc876cb894b4a0d4b6fafd504fea13d3c7587e16f0c0fb9a1",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "muscle",
+              "fascia"
+            ],
+            "position": [
+              0.43,
+              1.02,
+              2.95
+            ],
+            "target": [
+              0,
+              0.865,
+              0
+            ]
+          },
+          "visible_fj_count": 434,
+          "visible_fj_sha256": "4557d9e9740216ad9affc6c6725cccc0388942bfc60748b1f4566605a1ba0927"
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 98701,
+          "file": "reference-organs.png",
+          "presentation": "static-reference",
+          "sha256": "55256e4187546e5540ed5faf233eacbf356f7b5e6a6d0f6d8d9b10573f4bd836",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "organ"
+            ],
+            "position": [
+              0.29,
+              1.21,
+              2.02
+            ],
+            "target": [
+              0,
+              1.05,
+              0
+            ]
+          },
+          "visible_fj_count": 431,
+          "visible_fj_sha256": "16d4a9141419b8d1937d743b22c5ffb877c505aec2b14dae1cd753ef4cea06f0"
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 142936,
+          "file": "reference-arteries-veins.png",
+          "presentation": "static-reference",
+          "sha256": "a3f05a8e30b86d0c5985577de2b7ccf9c569ea3a5d03a5f0c5b6fd54c20c5326",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "artery",
+              "vein"
+            ],
+            "position": [
+              0.43,
+              1.02,
+              2.95
+            ],
+            "target": [
+              0,
+              0.865,
+              0
+            ]
+          },
+          "visible_fj_count": 1369,
+          "visible_fj_sha256": "baaf086c2ae3b0a80e953ad67f81bd1ff8452214b3671e392f7fb4389aa42609"
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 53592,
+          "file": "reference-nervous-system.png",
+          "presentation": "static-reference",
+          "sha256": "334ae19484757d30e0676ecc0f040b0f23ab974fb324741202855b1572b07f9f",
+          "state": null,
+          "view": {
+            "fov": 37,
+            "layers": [
+              "nervous"
+            ],
+            "position": [
+              0.43,
+              1.02,
+              2.95
+            ],
+            "target": [
+              0,
+              0.865,
+              0
+            ]
+          },
+          "visible_fj_count": 537,
+          "visible_fj_sha256": "11b1430b9be670db3df22f1d51dafdd9269a1f54897224e02b0598509c4f0754"
+        },
+        {
+          "backend": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 3070 Ti (0x00002482)), NVIDIA)",
+          "bytes": 100703,
+          "file": "reference-skin.png",
+          "fj_ids": [
+            "FJ2810",
+            "FJ2813",
+            "FJ7443"
+          ],
+          "presentation": "static-reference",
+          "sha256": "1ec831d5f70d0dbe8837a9d1aabc77189c9c78bb92f9b08c54b3cc79b14209e3"
+        }
+      ],
+      "composition": "scripts/release_demo_media.py",
+      "dataset_terms": [
+        "CC-BY-SA-2.1-JP (BodyParts3D displayed adaptations)"
+      ],
+      "dimensions": [
+        1500,
+        1250
+      ],
+      "excluded": "static reference uses the recorded layer selection",
+      "limits": "fixed upright source coordinates; overlay and source identities are catalog-dependent",
+      "run_id": null,
+      "sha256": "abfe88feb3f3d1f7b04e8b79d1f6d8814a0c662c71d4a0ae5b8a96aab18d5dc3",
+      "states": []
+    }
+  },
+  "last_state_s": 4.4,
+  "motion_view": {
+    "fov": 36,
+    "layers": [
+      "BODY",
+      "SKELETON",
+      "BP3D_BONES",
+      "BP3D_MUSCLES",
+      "ORGANS"
+    ],
+    "position": [
+      1.72,
+      1.02,
+      2.49
+    ],
+    "target": [
+      0.81,
+      0.3,
+      0
+    ]
+  },
+  "native_actuators": 700,
+  "run_id": "23945f13-419c-4ce4-b12d-c08458cd9ad2",
+  "saved_states": 111,
+  "scheduled_sample_hz": 25,
+  "source_coverage_sha256": "35f74d02ba539ece1529842c7707fca13022289832c21454086020a79ce5184a",
+  "source_mesh_inventory_sha256": "333b64d7b35f866b8fe8542722d7b06864523ce1bb8bdf6dd3ad20d90b29b1c2",
+  "source_model_assets_sha256": "a32fc82227aebf5156d9efd067d3799513044a24ca12dd117d8b9b4be436d689",
+  "source_motion_sha256": "f2fdc64adb470b28fd2845bf3528045ac12708f7349aa3732d8bbc1db2589ac5",
+  "source_revisions": {
+    "BodyParts3D_43_mirror": "fd527e6f4daf732fd814314d9257df5877b844bc",
+    "MS-Human-700": "98a70c569c4c1b6da467a20012f766ee1f8dc521",
+    "local_display_assets": {
+      "bp3d": {
+        "catalog_sha256": "953a632513863a62fb65c8468ec16cee6cb195f4899516fbb254d10a6b5fe32c",
+        "license": "CC-BY-SA-2.1-JP",
+        "license_sha256": "f4fe9670e99172cd529403fbfb83d6172b2b677daa2ff54bab908888217ab611",
+        "membership": "4.3/4.3i operator-local",
+        "receipt_sha256": "727089d6f017e82f32130b833fb9f546c00569507f350ba6ccaa54994e9a6261",
+        "version": "4.3"
+      },
+      "myosim": {
+        "license": "Apache-2.0",
+        "tree_sha256": "8e504f094e91e8b453982f41c25d6c1013055ddd9a84078e34bd7ca974926175"
+      },
+      "myosuite": {
+        "license": "CC-BY-4.0",
+        "revision": "afa8427188c8bd054925200c70db6757908dee45",
+        "sha256": "1d74b59bf052f568b558eb05a4508b06e9482f342e1fe01fae543471c53ca9a4"
+      },
+      "z_anatomy": {
+        "author": "Gauthier Kervyn; BodyParts3D by Kousaku Okubo and DBCLS",
+        "files": {
+          "rectus.npz": {
+            "bytes": 375769,
+            "sha256": "01fc5dab901433422c766d8fbbb5beef16824f055a4eca6d1db27f33b13e61c4"
+          }
+        },
+        "license": "CC-BY-SA-4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "Z-Anatomy, adapted from BodyParts3D \u00a9 DBCLS",
+        "objects": [
+          "Rectus abdominis muscle.r",
+          "Rectus abdominis muscle.l"
+        ],
+        "revision": "0a849e8acf7080f8da3251a926fbc160d2bc3f7a",
+        "source_blend_sha256": "9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd",
+        "source_coordinates": "baked Z-Anatomy world transforms, metres, right-handed; +X left, +Z superior",
+        "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/0a849e8acf7080f8da3251a926fbc160d2bc3f7a"
+      }
+    }
+  },
+  "source_run_manifest_sha256": "85d24de44df1299c75120c2282e865b28a988a6649497acdb670ef3b19c565b3",
+  "source_trajectory_sha256": "2dd080c91e00293b76ab5ca2c0501b4839c88bf1848b4c4dc8655fa639092bd1",
+  "version": "0.9.1"
+}

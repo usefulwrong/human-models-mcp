@@ -6,15 +6,21 @@ The public route is a Linux x86-64 source checkout with Docker. See
 ```sh
 export HMM_UID="$(id -u)" HMM_GID="$(id -g)"
 make build
-python3 scripts/experiment.py --scenario pushup_flat_palm --output outputs/my-flat-palm
+python3 scripts/experiment.py --scenario pushup_palms --output outputs/my-assisted-pushup
 ```
 
-The current experiment uses external residual joint assistance, articulated
-digits and a separately declared wrist derivative. Read the new
-`manifest.json` before interpreting the result. The distributed palm-and-digit
-criterion passed in the reference run. The full push-up, four-support,
-stationary-support and numerical-bound checks failed. Choose a fresh output
-directory. [Run receipt and media](demo/README.md)
+The assisted experiment uses external residual joint assistance and prescribed
+horizontal supports. Read the new `manifest.json` before interpreting the
+result. The model-specific full-push-up check passed in the assisted reference
+run. Use a fresh output directory for the separate `pushup_flat_palm` contact
+experiment. Its full-push-up and support checks failed.
+[Assisted receipt](demo/assisted/passport.json) · [Contact experiment](demo/v0.9.1/README.md)
+
+To restore locked model files from a provisioned cache, run
+`python3 scripts/provision.py --offline --cache /path/to/model-cache`. The
+cache contains the `ms_human_700` directory and may be mounted read-only.
+The [Anatomy Explorer setup](V09_ANATOMY_LAB.md#install-the-atlas) uses a
+separate atlas cache.
 
 ## Platform evidence
 

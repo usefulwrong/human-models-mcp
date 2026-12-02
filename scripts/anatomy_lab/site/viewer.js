@@ -20,6 +20,7 @@ keyLight.position.set(.4, .65, 1);
 camera.add(keyLight);
 const orbit = new OrbitControls(camera, canvas);
 const ray = new THREE.Raycaster();
+const referenceOffset = -.55;
 const assetDir = "./full/site/";
 async function assetMetadata(path) {
   const response = await fetch(assetDir + path, { cache: "no-cache" });
@@ -59,7 +60,66 @@ let action = 0;
 const order = new Map(Object.keys(metadata.parts).map((id, index) => [id, index]));
 const loaded = new Map();
 const loader = new GLTFLoader();
-const whole = wholeMotion({ loader, group: wholeGroup, camera, orbit, invalidate, enter: () => {
+let referenceTargets = [];
+const reference = {
+  available: compositeEnabled,
+  sha256: metadata.source_sha256,
+  get layers() { return [...partsByLayer.keys()].sort().map(layer => [layer, layerNames[layer] ?? layer]); },
+  layer: id => metadata.parts[id]?.layer,
+  clear() {
+    staticGroup.visible = false;
+    staticGroup.position.set(0, 0, 0);
+    referenceTargets = [];
+  },
+  async display(view, isCurrent) {
+    staticGroup.visible = view.mode !== "dynamic";
+    referenceTargets = [];
+    if (!staticGroup.visible) {
+      invalidate();
+      return 0;
+    }
+    staticGroup.position.set(referenceOffset, 0, 0);
+    const categories = new Set(view.layers);
+    const ids = [...packOf.keys()].filter(id => categories.has(metadata.parts[id].layer));
+    const wanted = new Set(ids);
+    const show = () => {
+      referenceTargets = [];
+      for (const [id, mesh] of objects) {
+        mesh.visible = wanted.has(id);
+        if (!mesh.visible) continue;
+        referenceTargets.push(mesh);
+        const transparent = metadata.parts[id].layer === "skin" && categories.size > 1 && view.skin_opacity < 1;
+        const mat = mesh.material;
+        mat.clippingPlanes = [];
+        mat.opacity = transparent ? view.skin_opacity : 1;
+        if (mat.transparent !== transparent) {
+          mat.transparent = transparent;
+          mat.depthWrite = !transparent;
+          mat.side = transparent ? THREE.FrontSide : THREE.DoubleSide;
+          mat.needsUpdate = true;
+        }
+        mat.emissive.setHex(id === view.selected_fj ? 0x338f79 : 0);
+      }
+      staticGroup.updateMatrixWorld(true);
+      invalidate();
+    };
+    const files = [...requiredPacks(ids)];
+    const failures = [];
+    show();
+    for (let i = 0; i < files.length; i += 4) {
+      const loaded = await Promise.allSettled(files.slice(i, i + 4).map(loadPack));
+      if (!isCurrent()) return referenceTargets.length;
+      show();
+      failures.push(...loaded.filter(item => item.status === "rejected").map(item => item.reason.message));
+    }
+    if (failures.length) throw new Error(`${referenceTargets.length}/${ids.length} static FJ visible. ${failures.join(" ")}`);
+    return referenceTargets.length;
+  },
+  pick: () => staticGroup.visible ? referenceTargets : [],
+  box: id => bounds([id]).translate(new THREE.Vector3(referenceOffset, 0, 0)),
+};
+const whole = wholeMotion({ loader, group: wholeGroup, camera, orbit, invalidate, reference,
+  inspect: id => explorer.identify(id), enter: () => {
   sceneRequest++;
   composite = undefined;
   frameData = undefined;
@@ -71,7 +131,7 @@ const whole = wholeMotion({ loader, group: wholeGroup, camera, orbit, invalidate
   el("display").hidden = true;
   el("motion-controls").hidden = true;
   el("viewport-title").textContent = "Whole body · assisted push-up";
-  el("stage-status").textContent = "Saved MuJoCo states · illustrative muscle geometry";
+  el("stage-status").textContent = "Saved MuJoCo states · illustrative anatomy · physiology unvalidated";
   el("message").textContent = "";
 } });
 const packOf = new Map();
@@ -150,7 +210,8 @@ new ResizeObserver(invalidate).observe(canvas);
 function paint() {
   const focus = new Set(state.opaque_focus_parts ?? []);
   const overview = isOverview(state);
-  const showInterior = overview && [...visibleLayers].some(layer => layer !== "skin");
+  const showInterior = overview && [...visibleParts].some(id => metadata.parts[id].layer !== "skin" &&
+    visibleLayers.has(metadata.parts[id].layer));
   if (overview) {
     const direction = state.scene === "whole-anterior" ? "Anterior" : "Posterior";
     el("viewport-title").textContent = showInterior ? `${direction} atlas overview` : `${direction} surface`;
@@ -163,7 +224,7 @@ function paint() {
     if (!mesh.visible) continue;
     pickTargets.push(mesh);
     mesh.material.clippingPlanes = plane ? [plane] : [];
-    const opacity = showInterior && part.layer === "skin" ? .18 :
+    const opacity = showInterior && part.layer === "skin" ? (state.skin_opacity ?? .18) :
       focus.size && !focus.has(id) ? state.context_opacity : 1;
     const transparent = opacity < 1;
     if (mesh.material.transparent !== transparent) {
@@ -292,6 +353,8 @@ function updateCompositeControls() {
     counts.bp_conflict && `${counts.bp_conflict} BP conflicts`,
     counts.unresolved_identity && `${counts.unresolved_identity} unresolved identities`,
     warnings.includes("version_memberships_differ") && "Version memberships differ",
+    resolution.members.some(member => !member.renderable) && "Unavailable FJ: " +
+      resolution.members.filter(member => !member.renderable).slice(0, 20).map(member => member.fj_id).join(", "),
   ];
   el("coverage").textContent = details.filter(Boolean).join(" · ");
   el("source-details").textContent = [
@@ -376,6 +439,31 @@ async function setComposite(core, resolution) {
   }, { core: structuredClone(core), resolution, fjIds });
 }
 
+async function setStatic(core, selection) {
+  if (selection.source_mesh_inventory_sha256 !== metadata.source_sha256 ||
+      selection.visible_fj_ids.some(id => !packOf.has(id))) {
+    throw new Error("Static scene and installed asset plan differ");
+  }
+  const view = core.static_view;
+  const direction = core.camera.position[2] >= core.camera.target[2] ? "whole-anterior" : "whole-posterior";
+  await setScene({ ...searchScene, scene: view.fj_ids.length ? "mesh" : direction,
+    visible_parts: selection.visible_fj_ids, visible_layers: selection.visible_layers, camera: {...core.camera,
+      frame: "packed-atlas-m"}, patient_side: view.side, skin_opacity: view.skin_opacity,
+    requested_fj_ids: view.fj_ids, highlighted_fj: view.fj_ids.length === 1 && selection.visible_fj_ids.length ?
+      view.fj_ids[0] : null });
+  if (selection.missing_count) el("message").textContent = `${selection.missing_count} unavailable FJ meshes · ` +
+    selection.missing_fj_sample.join(", ");
+}
+
+function staticFields() {
+  const { position, target, up, fov_degrees } = getScene().camera;
+  return { camera: { frame: "packed_atlas_m", view_asset_sha256: metadata.source_sha256,
+    fov_axis: "vertical", position, target, up, fov_degrees }, static_view: {
+    layers: [...visibleLayers], side: state.patient_side ?? null, skin_opacity: state.skin_opacity ?? .18,
+    fj_ids: state.requested_fj_ids ?? (state.scene === "mesh" ? [...visibleParts] : []),
+  } };
+}
+
 function coreScene() {
   const { position, target, up, fov_degrees } = getScene().camera;
   return { ...composite.core, camera: { frame: "packed_atlas_m", view_asset_sha256: metadata.source_sha256,
@@ -383,6 +471,7 @@ function coreScene() {
 }
 
 async function chooseComposite(concept, representation) {
+  if (whole.active() && whole.selectComposite(concept)) return;
   const token = ++action;
   sceneRequest++;
   el("message").textContent = "";
@@ -419,14 +508,14 @@ async function chooseComposite(concept, representation) {
 
 async function showMesh(id) {
   const token = ++action;
-  if (visibleParts?.has(id) && pickTargets.some(mesh => mesh.name === id) && !frameData) {
-    inspect(id);
-    explorer.dismissSearch();
-    return;
-  }
   try {
     const part = metadata.parts[id];
     if (!part || !packOf.has(id)) throw new Error(`${id} has no installed display mesh`);
+    if (whole.active()) {
+      await whole.inspectFj(id, true);
+      if (token === action) explorer.dismissSearch();
+      return;
+    }
     await setScene({...searchScene, scene: "mesh", visible_parts: [id], visible_layers: [part.layer],
       highlighted_fj: id, camera: {...focusedCamera([id]), frame: "packed-atlas-m"}});
     if (token === action) {
@@ -442,6 +531,7 @@ function pick(x, y) {
   const box = canvas.getBoundingClientRect();
   if (x < box.left || y < box.top || x > box.right || y > box.bottom || frameData) return [];
   ray.setFromCamera({ x: (x - box.left) * 2 / box.width - 1, y: 1 - (y - box.top) * 2 / box.height }, camera);
+  if (whole.active()) return whole.pick(ray);
   const hits = ray.intersectObjects(pickTargets);
   const ids = new Set();
   for (const hit of hits) if (!plane || plane.distanceToPoint(hit.point) >= 0) ids.add(hit.object.name);
@@ -582,6 +672,10 @@ function updateLayerControls() {
     "Turn on atlas layers as needed. Skin becomes translucent over internal structures." :
     "Layers filter this scene and its visible context. Open the atlas overview to load other structures.";
   el("layer-overview").hidden = overview || !metadata.scenes["whole-anterior"]?.visible_parts;
+  el("patient-side-control").hidden = !overview || !compositeEnabled;
+  el("patient-side").value = state.patient_side ?? "";
+  el("skin-opacity-control").hidden = !overview;
+  el("skin-opacity").value = 100 * (state.skin_opacity ?? .18);
   el("layer-status").textContent = "";
   for (const check of el("layers").querySelectorAll("input")) {
     check.checked = visibleLayers.has(check.value);
@@ -596,7 +690,7 @@ async function changeLayer(check) {
   const label = layerNames[name] ?? name;
   const status = el("layer-status");
   if (isOverview(view)) {
-    const ids = partsByLayer.get(name);
+    const ids = partsByLayer.get(name).filter(id => !view.patient_side || metadata.parts[id].side === view.patient_side);
     if (check.checked) {
       const row = check.closest("label");
       check.disabled = true;
@@ -653,6 +747,24 @@ for (const name of [...partsByLayer.keys()].sort()) {
 el("source").textContent = metadata.dataset + " · " + Object.keys(metadata.parts).length + " source meshes · " + metadata.license;
 explorer = installExplorer({ compositeEnabled, chooseComposite, showMesh, metadata });
 el("membership-control").hidden = !compositeEnabled;
+el("patient-side").addEventListener("change", async event => {
+  const token = ++action;
+  const fields = staticFields();
+  fields.static_view.side = event.target.value || null;
+  try {
+    const result = await request("scene.create", fields);
+    if (token === action) await setStatic(result.scene, result.static_selection);
+  } catch (error) {
+    if (token === action) {
+      el("patient-side").value = state.patient_side ?? "";
+      el("message").textContent = error.message;
+    }
+  }
+});
+el("skin-opacity").addEventListener("input", event => {
+  state.skin_opacity = Number(event.target.value) / 100;
+  paint();
+});
 el("constituent").addEventListener("change", () => inspect(el("constituent").value));
 el("opacity").addEventListener("input", () => {
   if (!composite) return;
@@ -683,9 +795,13 @@ el("isolate").addEventListener("click", async () => {
 function setPreset() {
   const token = ++action;
   const name = el("scenes").value;
-  setScene(name === "search" ? searchScene : metadata.scenes[name]).catch(error => {
+  const view = name === "search" ? searchScene : presetView(metadata.scenes[name]);
+  setScene(view).catch(error => {
     if (token === action) el("message").textContent = error.message;
   });
+}
+function presetView(view) {
+  return isOverview(view) ? {...view, visible_parts: view.visible_layers.flatMap(layer => partsByLayer.get(layer))} : view;
 }
 el("scenes").addEventListener("change", setPreset);
 el("layer-overview").addEventListener("click", () => {
@@ -706,6 +822,11 @@ el("export").addEventListener("click", async () => {
   try {
     if (whole.active()) exported = (await request("whole.set_view", { run_id: exported.run_id, view: exported })).view;
     else if (composite) exported = (await request("scene.export", { scene: coreScene() })).scene;
+    else if (compositeEnabled && !frameData && (state.scene === "mesh" || isOverview(state) &&
+        [...visibleLayers].every(layer => partsByLayer.get(layer).every(id =>
+          (state.patient_side && metadata.parts[id].side !== state.patient_side) || visibleParts.has(id))))) {
+      exported = (await request("scene.create", staticFields())).scene;
+    }
   } catch (error) {
     el("message").textContent = error.message;
     return;
@@ -736,6 +857,7 @@ function openCoreScene(value, token) {
     getScene,
     setScene: scene => token === action && setScene(scene),
     setComposite: (scene, resolved) => token === action && setComposite(scene, resolved),
+    setStatic: (scene, selection) => token === action && setStatic(scene, selection),
     installMotion: data => token === action && installMotion(data),
     showFrame: index => token === action && showFrame(index),
   });
@@ -779,9 +901,10 @@ canvas.addEventListener("pointerdown", e => { pointerStart = [e.clientX,e.client
 canvas.addEventListener("pointerup", e => {
   const start = pointerStart;
   pointerStart = undefined;
-  if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1]) > (e.pointerType === "touch" ? 9 : 3) || frameData || whole.active()) return;
+  if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1]) > (e.pointerType === "touch" ? 9 : 3) || frameData) return;
   const id = pick(e.clientX,e.clientY)[0];
-  if (id) inspect(id);
+  if (id && whole.active()) void whole.inspectFj(id);
+  else if (id) inspect(id);
 });
 canvas.addEventListener("pointercancel", () => { pointerStart = undefined; });
 const queryParams = new URLSearchParams(location.search);
@@ -804,7 +927,7 @@ el("whole-static").addEventListener("click", () => {
 });
 const entry = metadata.scenes["whole-anterior"]?.visible_parts ? metadata.scenes["whole-anterior"] : metadata.scenes[defaultScene];
 try {
-  await setScene((startWhole || reviewId !== null && compositeEnabled) ? searchScene : entry);
+  await setScene((startWhole || reviewId !== null && compositeEnabled) ? searchScene : presetView(entry));
 } catch (error) {
   await setScene(searchScene);
   el("message").textContent = `Preview unavailable. ${error.message}`;
@@ -812,8 +935,14 @@ try {
 window.hmmViewer = {
   getScene, setScene, setComposite, pick, installMotion, showFrame, render,
   whole: { seek: whole.seek, status: whole.status, sample: whole.sample, matrix: whole.matrix, weights: whole.weights,
-    setCamera: whole.setCamera, surfaceAudit: whole.surfaceAudit },
-  visibleFjIds: () => frameData ? [...motionParts.keys()] : pickTargets.map(o => o.name),
+    setCamera: whole.setCamera, surfaceAudit: whole.surfaceAudit, inspectFj: whole.inspectFj,
+    staticSample: (id, i) => {
+      const mesh = objects.get(id);
+      return new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position, i)
+        .applyMatrix4(mesh.matrixWorld).toArray();
+    } },
+  visibleFjIds: () => whole.active() ? reference.pick().map(o => o.name) :
+    frameData ? [...motionParts.keys()] : pickTargets.map(o => o.name),
   stats: () => ({revision, ...context.info.render}),
   project: p => {
     const v = new THREE.Vector3().fromArray(p).project(camera);

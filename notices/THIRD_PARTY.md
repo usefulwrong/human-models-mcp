@@ -27,7 +27,7 @@ The wrapper's MIT license does not relicense models, native libraries or meshes.
 The model card's license statement was reviewed; the historical provenance of
 every original mesh was not independently reconstructed. No motion capture,
 patient anatomy scans, generated anatomy artwork or restricted external assets
-are added to scientific outputs. The public moving media include MyoSuite
+are added to scientific outputs. The historical mixed-source gallery includes MyoSuite
 and Z-Anatomy derivatives under the terms below. The external reference media
 and source asset downloads are provisioned independently of the source tree.
 
@@ -74,19 +74,22 @@ mixed asset licenses. No general CC permission is inferred for every asset.
 
 ## Public Research Preview demo
 
-The [current demo](../docs/demo/README.md) records the selected articulated
-run, saved-state hashes and separate terms for each derivative. Moving
-bones are MS-Human-700 under Apache-2.0. MyoSuite light surfaces derive
-from BodyParts3D © DBCLS under CC BY 4.0. Moving images and scenes include
-fitted Z-Anatomy rectus surfaces under CC BY-SA 4.0. The separately captured
-Explorer screenshot and static atlas sheet use the 4.3 mirror under
-CC BY-SA 2.1 Japan. Model signal
-plots identify their MS-Human-700 source.
+The [assisted release still and loop](../docs/demo/assisted/README.md)
+show the native Apache-2.0 MS-Human-700 skeleton and selected original
+BodyParts3D © DBCLS surfaces. The renders retain the pinned 4.3 mirror's
+CC BY-SA 2.1 Japan terms. The passport identifies the saved states and
+display selection.
+
+The [historical contact gallery](../docs/demo/README.md#earlier-contact-gallery)
+also credits CC BY 4.0 MyoSuite light surfaces derived from BodyParts3D
+and fitted Z-Anatomy rectus surfaces under CC BY-SA 4.0. The static Explorer
+captures retain the 4.3 mirror terms. Model signal plots identify their
+MS-Human-700 source.
 
 The source packages preserve code, notices and source pins. Third-party
 model and renderer binaries, the full-resolution atlas and external human
 reference media are provisioned separately. Blender's GPL applies to the
-program. The current scene and media retain their underlying component terms.
+program. Scene files and media retain their underlying component terms.
 
 The Windows bootstrap retrieves CPython 3.12.10 under the PSF license and
 the separately pinned pip wheel under the MIT license. The optional Viewer
