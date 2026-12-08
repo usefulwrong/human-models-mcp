@@ -156,9 +156,10 @@ Blender Cycles runtime. Start a new standalone visual experiment with:
 python3 scripts/render_demo.py --preview
 ```
 
-That command computes an assisted palm experiment and prints a named index.html with
-PNG, MP4/GIF, scene and passport. Native paths are not muscle volumes; materials
-are presentation. GPU rendering is optional and does not move physics to GPU.
+That command computes the articulated pushup_flat_palm experiment, prints its
+full-cycle acceptance and generates PNG, MP4/GIF, a scene and a passport.
+Native paths represent model transmissions and materials are presentation.
+GPU rendering is optional. Physics runs on CPU.
 
 From this directory (after copying it entirely to the target project directory):
 
@@ -258,7 +259,8 @@ No publication, clinical validation or new LLM session is implied by this bundle
         clients[scenario] = json.loads(output.read_text())["run"]["run_id"]
     visual = None
     if renderer_id:
-        dc = ["docker", "compose", "-f", str(destination / "compose.yaml"), "-p", "human-models-mcp-night"]
+        project = "human-models-mcp-night-package-" + uuid4().hex
+        dc = ["docker", "compose", "-f", str(destination / "compose.yaml"), "-p", project]
         subprocess.run([*dc, "up", "-d", "--no-deps", "renderer"], cwd=destination, check=True)
         try:
             subprocess.run(
@@ -279,6 +281,7 @@ No publication, clinical validation or new LLM session is implied by this bundle
                     str(destination / "outputs/first-visual"),
                 ],
                 cwd=destination,
+                env={**os.environ, "COMPOSE_PROJECT_NAME": project},
                 check=True,
                 timeout=180,
             )

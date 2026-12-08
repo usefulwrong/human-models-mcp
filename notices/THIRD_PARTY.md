@@ -27,15 +27,14 @@ The wrapper's MIT license does not relicense models, native libraries or meshes.
 The model card's license statement was reviewed; the historical provenance of
 every original mesh was not independently reconstructed. No motion capture,
 patient anatomy scans, generated anatomy artwork or restricted external assets
-are added to scientific outputs. OpenSim and MyoSuite are research comparisons,
-not redistributed dependencies. The reference art in `.agent-input` is excluded
-from Docker and scientific demo artifacts.
+are added to scientific outputs. The historical mixed-source gallery includes MyoSuite
+and Z-Anatomy derivatives under the terms below. The external reference media
+and source asset downloads are provisioned independently of the source tree.
 
 The v0.3 loaded-elbow experiment derives the source model in memory by adding
 one explicitly recorded compliant pelvis fixture and time-step setting. It does
 not modify the downloaded source files. Engine-rendered demo images retain this
-model attribution. No HRA, Z-Anatomy, OpenSim, MyoSuite or OpenCOR assets are
-redistributed. Matplotlib 3.11.2 and its exact transitive packages are hash-pinned;
+model attribution. Matplotlib 3.11.2 and its exact transitive packages are hash-pinned;
 their upstream distribution license files remain in the image.
 
 - **Nichols, Bednar and Murray (2016)**, PLOS ONE 11(6):e0157346,
@@ -66,9 +65,8 @@ Blender 4.5.15 LTS (GPL-3.0-or-later), usd-core/OpenUSD 26.11
 (LicenseRef-TOST-1.0) and their bundled dependencies are separate from the
 MIT wrapper. Exact sources, hashes, licenses and redistribution considerations
 are in [BLENDER_RENDERER.md](BLENDER_RENDERER.md) and renderer.lock.json.
-The historical demo uses native model geometry. The four-view workflow demo
-includes renders of two Z-Anatomy muscles with separate CC BY-SA 4.0 terms.
-The downloaded atlas meshes and editable atlas scene stay local.
+The core Blender renderer supports optional renders of two Z-Anatomy muscles
+with separate CC BY-SA 4.0 terms. The source tree carries media and source pins.
 [Rectus attribution](BODYPARTS3D.md#rectus-abdominis-supplement)
 HRA reference
 metadata/optional cache has CC-BY-4.0 attribution; Z-Anatomy source review found
@@ -76,18 +74,34 @@ mixed asset licenses. No general CC permission is inferred for every asset.
 
 ## Public Research Preview demo
 
-`docs/demo/` contains new calculation/render outputs from the pinned source
-model, not generated anatomy artwork or human-subject recordings. Original
-wrapper data, graphs and scene assembly use the wrapper MIT terms; retained
-MS-Human-700 geometry/model derivatives remain subject to Apache-2.0. The full
-model license, change/provenance records and wrapper license accompany the
-standalone scientific-data and scene archives. The source model files were not
-edited on disk; in-memory derivatives are identified in `model_recipe.json`.
+The [assisted release still and loop](../docs/demo/assisted/README.md)
+show the native Apache-2.0 MS-Human-700 skeleton and selected original
+BodyParts3D © DBCLS surfaces. The renders retain the pinned 4.3 mirror's
+CC BY-SA 2.1 Japan terms. The passport identifies the saved states and
+display selection.
 
-Rendered images and editable `.blend` files do not contain the Blender program.
-No Blender binary is distributed in the public tree or prepared Release assets.
-Using Blender to make a picture does not license the picture as GPL. The local
-renderer uses the unmodified official Blender binary under its own terms;
-redistributing that binary/image would require a separate obligations review.
-No external human reference photographs or third-party exercise videos are
-redistributed. References link to their original publishers.
+The [historical contact gallery](../docs/demo/README.md#earlier-contact-gallery)
+also credits CC BY 4.0 MyoSuite light surfaces derived from BodyParts3D
+and fitted Z-Anatomy rectus surfaces under CC BY-SA 4.0. The static Explorer
+captures retain the 4.3 mirror terms. Model signal plots identify their
+MS-Human-700 source.
+
+The source packages preserve code, notices and source pins. Third-party
+model and renderer binaries, the full-resolution atlas and external human
+reference media are provisioned separately. Blender's GPL applies to the
+program. Scene files and media retain their underlying component terms.
+
+The Windows bootstrap retrieves CPython 3.12.10 under the PSF license and
+the separately pinned pip wheel under the MIT license. The optional Viewer
+preparation retrieves the official Node.js x64 archive and its bundled
+notices. Renderer provisioning uses the official Blender portable ZIP
+and the Windows FFmpeg essentials build linked by the FFmpeg project.
+The pinned URLs and digests are in the vendor locks. The project ZIPs
+contain the provisioning code and notices.
+[CPython release](https://www.python.org/downloads/release/python-31210/) ·
+[Node.js v22.22.2](https://nodejs.org/dist/v22.22.2/) ·
+[FFmpeg downloads](https://ffmpeg.org/download.html)
+
+Core also fetches Microsoft's x64 Visual C++ desktop framework package.
+It provisions the pinned C++ runtime DLLs locally for MuJoCo and records
+their source and digests. [Microsoft C++ deployment guidance](https://learn.microsoft.com/en-us/cpp/windows/choosing-a-deployment-method)

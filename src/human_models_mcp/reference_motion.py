@@ -95,13 +95,13 @@ def import_fit3d(path, metadata, accepted_license):
 
 def simulate_landmarks(run_id):
     run = get_run(run_id)
-    if run.get("status") != "computed" or run["scenario_id"] not in {"pushup", "pushup_palms"}:
-        raise ValueError("comparison requires a computed pushup or pushup_palms")
+    if run.get("status") != "computed" or run["scenario_id"] not in {"pushup", "pushup_palms", "pushup_flat_palm"}:
+        raise ValueError("comparison requires a supported computed push-up")
     with TemporaryDirectory() as temp:
         source = Path(temp) / "snapshot"
         files = snapshot(run, source)
         _, model, data, _, _, states, times, qpos, spec, _ = load_saved_run(source)
-        phases = json.loads((source / "summary.json").read_text())["key_indices"]
+        phases = json.loads((source / "summary.json").read_text(encoding="utf-8"))["key_indices"]
         xyz = []
         ids = [model.joint(name).id for name in MODEL_JOINTS[1:]]
         pelvis = model.body("pelvis").id

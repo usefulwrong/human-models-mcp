@@ -15,17 +15,25 @@ import zlib
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = ("src", "scenarios", "scripts", "tests", "skills", "examples", "notices", "benchmarks", "docs", ".github")
-ROOT_FILES = ("README.md", "AGENTS.md", "LICENSE", "CITATION.cff", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",
-              "pyproject.toml", "MANIFEST.in", "Makefile", "Dockerfile", "Dockerfile.render", "compose.yaml",
+DIRECTORIES = ("src", "scenarios", "scripts", "tests", "skills", "examples", "notices", "benchmarks", "docs", ".github", "qa")
+ROOT_FILES = ("README.md", "LICENSE", "CITATION.cff", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",
+              "pyproject.toml", "setup.cfg", "MANIFEST.in", "Makefile", "Dockerfile", "Dockerfile.render", "compose.yaml",
               "compose.render-gpu.yaml", ".gitignore", ".dockerignore", "Dockerfile.render.dockerignore",
               "requirements.in", "requirements.lock", "requirements-render.lock", "models.lock.json",
-              "renderer.lock.json", "visual_sources.json")
-REPORTS = ("PUBLIC_RELEASE_CHECK.json", "PUBLIC_RELEASE_AUDIT.md", "PUBLIC_RELEASE_ASSETS.json",
-           "PUBLIC_LINK_CHECK.json", "PUBLIC_EXTERNAL_LINKS.json", "PUBLIC_CRITICAL_AUDIT.md",
-           "V08_SCIENCE.md", "V08_ANATOMY_REGISTRATION.md", "V08_REFERENCE_BENCHMARK.md",
-           "V08_RENDER_E2E.md", "V08_RELEASE_CHECK.json", "V08_CODE_REVIEW.md", "V08_PUBLICATION_CHECK.json",
-           "V08_FINAL_RELEASE_AUDIT.md", "V08_FINAL_RELEASE_CHECK.json")
+              "renderer.lock.json", "visual_sources.json", "README-WINDOWS.md", "Start.cmd", "Install.cmd",
+              "Doctor.cmd", "Stop.cmd", "dependencies-windows-x64.json", "requirements-windows-x64.lock",
+              "requirements-render-windows-x64.lock", "requirements-dev-windows-x64.lock", ".gitattributes")
+OPERATOR_ONLY = tuple(Path(name) for name in (
+    "scripts/anatomy_lab/build_report.py", "scripts/anatomy_lab/report_site",
+    "scripts/muscle_intelligence/package_review.py", "scripts/muscle_intelligence/review_media.py",
+    "tests/anatomy_lab_e2e/prototypes", "tests/anatomy_lab_e2e/report.cjs",
+    "tests/anatomy_lab_e2e/review_links.cjs",
+))
+LOCAL_ONLY = {".git", ".client-venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".cache",
+              "dist", "build", "results", "release", "outputs", "output", "render_vendor", "render_jobs",
+              ".agent-input", ".playwright-mcp", ".agents", ".codex", ".aws", ".runtime", "reports",
+              "handoff", "node_modules", ".DS_Store", ".env"}
+TEMPORARY_SUFFIXES = {".pyc", ".pyo", ".tmp", ".bak", ".swp", ".swo", ".orig", ".rej", ".log"}
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)")
 PRIVATE = {
     "personal_path": re.compile(r"/(?:home|Users)/[A-Za-z0-9_.-]+/"),
@@ -38,10 +46,17 @@ PRIVATE = {
 def public_files(root):
     paths = [root / name for name in ROOT_FILES if (root / name).exists()]
     for name in DIRECTORIES:
-        paths.extend(p for p in (root / name).rglob("*") if p.is_file()
-                     and "__pycache__" not in p.parts and not any(x.endswith('.egg-info') for x in p.parts))
-    paths.extend(root / "reports" / name for name in REPORTS if (root / "reports" / name).exists())
-    return sorted(paths)
+        paths.extend(p for p in (root / name).rglob("*") if p.is_file())
+    public = []
+    for path in paths:
+        relative = path.relative_to(root)
+        if (path.suffix.lower() in TEMPORARY_SUFFIXES
+                or any(part in LOCAL_ONLY or part.startswith((".venv", ".env."))
+                       or part.endswith(".egg-info") for part in relative.parts)
+                or any(relative.is_relative_to(local) for local in OPERATOR_ONLY)):
+            continue
+        public.append(path)
+    return sorted(public)
 
 
 class Links(HTMLParser):
@@ -59,7 +74,7 @@ class Links(HTMLParser):
 
 
 def anchors(path):
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
     if path.suffix == '.html':
         parsed = Links()
         parsed.feed(content)
@@ -85,11 +100,6 @@ TEXT_SUFFIXES = {".md", ".txt", ".json", ".xml", ".csv", ".yaml", ".yml",
 ARCHIVE_MAX_MEMBER = 32 * 1024 * 1024
 ARCHIVE_MAX_TOTAL = 256 * 1024 * 1024
 ARCHIVE_MAX_DEPTH = 4
-# These are local runtime artifacts, not files to include in the public export.
-LOCAL_ONLY = {".git", ".venv", ".client-venv", "__pycache__", ".pytest_cache",
-              ".ruff_cache", ".cache", "dist", "build", "results", "release",
-              "outputs", "output", "render_vendor", "render_jobs", ".agent-input",
-              ".playwright-mcp", ".agents", ".codex"}
 
 
 def scan_archive_bytes(payload, location, failures, budget, depth=1):
@@ -152,9 +162,7 @@ def strict_tree_failures(root, delivered):
         if not path.is_file() and not path.is_symlink():
             continue
         rel = path.relative_to(root)
-        if any(part in LOCAL_ONLY or part.endswith(".egg-info") for part in rel.parts):
-            continue
-        if rel.suffix in (".pyc", ".pyo"):
+        if rel.parts[0] == ".git":
             continue
         name = rel.as_posix()
         if name not in delivered:
@@ -183,7 +191,7 @@ def check(root, *, strict_tree=False):
             else:
                 scan_archive_bytes(path.read_bytes(), rel, failures, archive_budget)
         try:
-            content = path.read_text()
+            content = path.read_text(encoding="utf-8")
         except (UnicodeError, ValueError):
             continue
         for label, pattern in PRIVATE.items():
@@ -220,16 +228,16 @@ def check(root, *, strict_tree=False):
                 failures.append({**entry, 'reason': 'missing/undelivered file or anchor'})
     demo = root / 'docs/demo/assets.json'
     checked_assets = 0
-    workflow = demo.parent / 'workflow/assets.json'
     if not demo.exists():
         failures.append({'path': 'docs/demo/assets.json', 'reason': 'public demo manifest missing'})
-    for manifest in (demo, workflow):
-        if not manifest.exists() and not (manifest == workflow and workflow.parent.exists()):
+    subdirectories = sorted(p for p in demo.parent.glob("*") if p.is_dir())
+    for manifest in (demo, *(p / "assets.json" for p in subdirectories)):
+        if not manifest.exists() and not manifest.is_symlink() and (manifest == demo or not manifest.parent.exists()):
             continue
         if not manifest.is_file() or manifest.is_symlink():
             failures.append({'path': manifest.relative_to(root).as_posix(), 'reason': 'public demo manifest missing or unsafe'})
             continue
-        for name, meta in json.loads(manifest.read_text())['files'].items():
+        for name, meta in json.loads(manifest.read_text(encoding="utf-8"))['files'].items():
             p = manifest.parent / name
             rel = (manifest.parent.relative_to(root) / name).as_posix()
             if not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(manifest.parent):

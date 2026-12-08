@@ -1,103 +1,85 @@
 # Human Models MCP
 
-**Run a musculoskeletal experiment, see the movement in Blender, and inspect the evidence behind every view.**
+Explore a local 3D anatomy atlas, replay saved MuJoCo experiments, and inspect
+model measurements in a browser, over MCP, or in Blender.
 
-UsefulWrong · v0.8.0 Research Preview · MuJoCo + MS-Human-700 · [MIT code](LICENSE) · [Asset licenses](notices/THIRD_PARTY.md)
+**0.9.1 · Research Preview · Linux x86-64**
 
-## One computed palm push-up, four views
+[UsefulWrong project repository](https://github.com/usefulwrong/human-models-mcp)
 
-| Simulation | Muscle Activity |
+[![Bottom state of the assisted palm replay showing the native skeleton and selected original BodyParts3D surfaces.](docs/demo/assisted/assisted-hero.jpg)](docs/demo/assisted/README.md)
+
+[Watch the 7-second replay](docs/demo/assisted/assisted-loop.webm) ·
+[View the run passport and credits](docs/demo/assisted/README.md)
+
+The replay shows `pushup_palms` with prescribed horizontal supports and external
+assistance. It passes the model-specific full-push-up check. Human experimental
+validation is `NOT_VALIDATED`.
+
+- **Explore anatomy.** Search 3,210 original BodyParts3D 4.3 objects by
+  structure, source ID or layer. [Install Anatomy Explorer](docs/V09_ANATOMY_LAB.md#install-the-atlas)
+- **Inspect a saved movement.** Scrub 111 states over 4.4 seconds. This assisted
+  replay moves 43 original source objects relative to the native pelvis.
+  [Motion coverage and coordinate frames](docs/MOVING_ATLAS.md)
+- **Read model signals.** Inspect 700 native actuator channels and trace
+  activation, signed force or saved contact reactions to their units and
+  run IDs. [Signal and contact examples](docs/demo/v0.9.1/README.md#muscle-and-contact-evidence)
+- **Query and export.** Retrieve a saved state over MCP, then reopen an editable
+  scene at the same frame in Blender 4.5.
+  [Anatomy Lab export](docs/V09_ANATOMY_LAB.md#original-surface-motion-preview)
+
+## Run an experiment on Linux
+
+Install Docker Engine with Compose, GNU Make and Python 3.12 with `venv` and
+pip. From the full source archive or checkout, run the following commands.
+Initial provisioning requires internet access or a prepared cache.
+
+```sh
+make build
+python3 scripts/experiment.py --scenario pushup_palms --output outputs/my-assisted-pushup
+```
+
+Open `outputs/my-assisted-pushup/index.html`. The adjacent `manifest.json`
+contains the run ID, acceptance checks and output hashes. Use a fresh output
+directory for each experiment. The atlas is provisioned separately.
+[Linux setup and offline operation](docs/GETTING_STARTED.md)
+
+## Read the saved result over MCP
+
+Run `python3 scripts/print_client_config.py` to generate the core stdio
+configuration. Call `get_result` with the run ID from your manifest. The
+example uses the saved run in the replay passport.
+
+```json
+{
+  "run_id": "bbcc81cc-72dd-411e-b23a-ad326ea0274a",
+  "claim_id": "gate:full_pushup"
+}
+```
+
+The UUID resolves when that run is present in your local result store.
+`get_contact` retrieves contacts for a named part and saved sample. The optional
+`anatomy_lab` tool serves source IDs, muscle time series and a hash-verified
+Blender export. For the replay's bottom position, request `whole.frame` with
+`state_index: 55` and open the editable export at Blender frame 55.
+[Core MCP API](docs/MCP_API.md) · [Browser and Blender walkthrough](docs/PREVIEW_WORKFLOW.md)
+
+## Research scope
+
+| Capability | Status |
 | --- | --- |
-| [![Skeleton, joint axes and ground-reaction forces at the bottom of the push-up](docs/demo/workflow/simulation.png)](docs/demo/workflow/simulation.mp4) | [![Native path activation and curves at the same phase](docs/demo/workflow/muscle.png)](docs/demo/workflow/muscle.mp4) |
-| Joint axes, centre of mass and saved ground reaction in newtons. | Native musculotendon paths and recorded actuator activation. [Activity and force plots](docs/demo/workflow/plot.png) |
-| **Anatomy** | **Cinematic** |
-| [![Bilateral Z-Anatomy rectus abdominis fitted to the computed push-up pose](docs/demo/workflow/anatomy.png)](docs/demo/workflow/anatomy.mp4) | [![The same computed movement under studio lighting in Blender Cycles](docs/demo/workflow/cinematic.png)](docs/demo/workflow/cinematic.mp4) |
-| Z-Anatomy rectus abdominis, bilateral two-landmark fit. Geometry and frame transfer checked. Registration remains illustrative. | The same states with studio materials, light and camera in Blender Cycles. |
+| Full static atlas | Working after provisioning. All 3,210 original FJ objects remain inspectable. |
+| Moving source anatomy | Illustrative. Selected bones, muscles, cranial and thoracic components. |
+| Model signals and contacts | Working. Quantities describe the pinned model and its boundary conditions. |
+| Full skin, organ function and tissue mechanics | Unavailable. Unbound geometry remains in the reference atlas. |
+| Human experimental validation | `NOT_VALIDATED`. The tool provides no clinical or exercise-safety conclusions. |
 
-### Evidence
-
-| Observation | Result for this run |
-| --- | --- |
-| CPU MuJoCo calculation | **Completed** using pinned MS-Human-700 and a synthetic motion reference |
-| Exercise and declared numerical criteria | **PASS** for the scenario's named gates with fixed horizontal support guides |
-| Muscle-only control | **NOT_ACHIEVED**. Residual joint assistance was used. |
-| Regional atlas | **Illustrative**. Surface transfer checked against the fitted geometry. Attachment and crossing review remains open. |
-| Human biomechanics | **NOT_VALIDATED**. No paired motion capture, force plate or EMG measurements. Tissue mechanics and exercise safety are unsupported. |
-
-[Animated preview](docs/demo/workflow/muscle.gif) · [Matched start / bottom / return](docs/demo/workflow/phases.png) · [Experiment passport and exact sources](docs/demo/workflow/README.md) · [Machine-readable evidence](docs/demo/workflow/evidence.json)
-
-Human Models MCP lets an AI agent run a named musculoskeletal experiment
-and inspect model-specific measurements of movement, force and activation.
-The agent can trace an answer to a saved result, its acceptance criteria
-and the exact states used for visualization.
-
-```mermaid
-flowchart LR
-    A["Agent via MCP / CLI / Python"] --> B["Scenario + recipe settings"]
-    B --> C["MuJoCo on CPU"]
-    C --> D["Saved states + numerical gates"]
-    D --> E["Blender queue"]
-    F["Optional pinned atlas surfaces"] --> E
-    E --> G["MP4 / GIF / PNG + editable scene"]
-    D --> H["Evidence Contract"]
-    G --> H
-```
-
-## Run it
-
-Linux x86-64, Docker Engine + Compose, GNU Make and Python 3.12 or 3.13 with `venv`.
-The first build downloads the pinned model and renderer. Start with the
-scientific and muscle views on CPU. [Setup and troubleshooting](docs/GETTING_STARTED.md)
-
-```sh
-export HMM_UID="$(id -u)" HMM_GID="$(id -g)"
-make render-build
-make render-start
-python3 scripts/visualize.py research --scenario pushup_palms \
-  --recipe pushup_scientific --recipe pushup_muscle_paths \
-  --recipe pushup_cinematic --idempotency-key palms-first
-```
-
-Use the returned run UUID to inspect the muscle-only criterion and the job
-UUID to check progress or download completed media.
-
-```sh
-python3 scripts/visualize.py evidence RUN_UUID --claim-id gate:muscle_driven
-python3 scripts/visualize.py status JOB_UUID
-python3 scripts/visualize.py download JOB_UUID --output outputs/palms-scientific
-```
-
-After [provisioning the optional licensed anatomy](docs/V08_WORKFLOW.md#install-and-provision),
-replay the same run with the regional atlas.
-
-```sh
-python3 scripts/visualize.py render --run-id RUN_UUID --recipe pushup_rectus \
-  --frames 61 --fps 14 --device cpu --wait --output outputs/palms-anatomy
-```
-
-[Recreate the exact four-view demo, including settings for each recipe](docs/V08_WORKFLOW.md)
-
-## Connect an agent
-
-```sh
-python3 scripts/print_client_config.py
-make client
-```
-
-Copy the printed stdio configuration into the MCP client. Discover scenarios
-and recipes with `list_scenarios` and `list_render_profiles`. Then call
-`run_scenario` with a `visualization` object to calculate once and queue named
-views. The reply carries the run UUID, acceptance records and job UUIDs.
-`get_result` provides claim-level evidence. Blender artifacts are retrieved
-in checksum-verified chunks. [MCP schemas and Python example](docs/V08_WORKFLOW.md#mcp-and-python)
-
-## Methods and scope
+The separate `pushup_flat_palm` experiment failed `full_pushup`,
+`four_supports`, `stationary_supports` and `numerical_bounds`.
+[Experimental contact results](docs/demo/v0.9.1/README.md#experimental-flat-palm-replay)
 
 [Scientific scope](docs/SCIENTIFIC_SCOPE.md) ·
-[Rendering and reproducibility](docs/RENDERING.md) ·
-[Anatomical mapping and Fit3D](docs/V08_ANATOMICAL_EVIDENCE.md) ·
-[Experimental moving atlas](docs/V08_MOVING_ATLAS.md) ·
-[v0.8 release notes](docs/RELEASE_080.md) ·
-[Historical public demo](docs/demo/README.md)
-
-Built by [UsefulWrong](https://github.com/usefulwrong). See [citation](CITATION.cff) and [contributing](CONTRIBUTING.md).
+[Reproducibility](docs/REPRODUCIBILITY.md) · [Release notes](docs/RELEASE_091.md) ·
+[Windows preview](README-WINDOWS.md) · [MIT project code](LICENSE) ·
+[Third-party terms](notices/THIRD_PARTY.md) · [Citation](CITATION.cff) ·
+[Contributing](CONTRIBUTING.md)

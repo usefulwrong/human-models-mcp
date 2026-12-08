@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+from .runtime.paths import is_link
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -100,7 +102,8 @@ class PushupParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     control: Literal["muscle", "external", "assisted_muscle"] = "muscle"
     hand_support: Literal["legacy_point", "palms", "knuckles"] = "legacy_point"
-    support_boundary: Literal["frictional", "fixed_points"] = "frictional"
+    support_boundary: Literal["frictional", "fixed_points", "frictional_contact"] = "frictional"
+    contact_profile: Literal["surface_spheres_v1", "surface_convex_v1", "articulated_palms_v1"] | None = Field(default=None, exclude_if=lambda value: value is None)
     knuckle_technique: Literal["legacy_flared", "neutral_tucked"] = "legacy_flared"
     palm_technique: Literal["legacy_reach", "chest_level", "chest_full"] = "legacy_reach"
     muscle_strength_scale: float = Field(default=1.0, ge=0, le=1)
@@ -114,7 +117,12 @@ class PushupParameters(BaseModel):
             raise ValueError("fixed support points require the palms or knuckles hand geometry")
         if self.knuckle_technique == "neutral_tucked" and (self.hand_support != "knuckles" or self.support_boundary != "fixed_points"):
             raise ValueError("neutral tucked technique requires fixed-points knuckle support")
-        if self.palm_technique in ("chest_level", "chest_full") and (self.hand_support != "palms" or self.support_boundary != "fixed_points"):
+        if self.support_boundary == "frictional_contact":
+            if self.contact_profile is None or self.hand_support != "palms" or self.palm_technique != "chest_full":
+                raise ValueError("experimental contact requires a surface profile and full chest-level palms")
+        elif self.contact_profile is not None:
+            raise ValueError("surface profiles require frictional_contact support")
+        if self.palm_technique in ("chest_level", "chest_full") and (self.hand_support != "palms" or self.support_boundary not in ("fixed_points", "frictional_contact")):
             raise ValueError("chest-level palms require fixed-points palm support")
         return self
 
@@ -231,21 +239,21 @@ def discover(root: Path | None = None) -> dict:
         if not folder.is_dir():
             continue
         try:
-            if folder.is_symlink():
+            if is_link(folder):
                 raise ValueError("symlinked scenario folders are forbidden")
             manifest = folder / "scenario.yaml"
-            if manifest.is_symlink() or manifest.stat().st_size > 16384:
+            if is_link(manifest) or manifest.stat().st_size > 16384:
                 raise ValueError("manifest must be a regular file <=16 KiB")
             for name in ("README.md", "references.md", "validation.yaml"):
                 p = folder / name
-                if p.is_symlink() or not p.is_file():
+                if is_link(p) or not p.is_file():
                     raise ValueError(f"missing regular {name}")
-            scenario = Scenario.model_validate(yaml.safe_load(manifest.read_text()))
+            scenario = Scenario.model_validate(yaml.safe_load(manifest.read_text(encoding="utf-8")))
             validation_file = folder / "validation.yaml"
             if validation_file.stat().st_size > 16384:
                 raise ValueError("validation.yaml exceeds 16 KiB")
             validator = ContactValidation if scenario.backend in ("standing_contact_probe", "assisted_stance") else Validation if scenario.method == "static_pose" else ForwardValidation
-            validation = validator.model_validate(yaml.safe_load(validation_file.read_text()))
+            validation = validator.model_validate(yaml.safe_load(validation_file.read_text(encoding="utf-8")))
             if scenario.id != folder.name:
                 raise ValueError("scenario id must equal folder name")
             schema = PARAMETER_TYPES[scenario.backend].model_json_schema()
